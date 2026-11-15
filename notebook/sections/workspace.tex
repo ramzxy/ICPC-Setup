@@ -7,7 +7,6 @@ contest/
         1.in
         1.out
         py.py
-        cpp.cpp
     s.sh
 \end{lstlisting}
 
@@ -19,16 +18,13 @@ cd contest            # save files as shown
 source s.sh           # repeat in each terminal
 tmpl                  # copy tmpl/ into A-N
 rp A                  # Python, terminal input
-rc A                  # compile and run C++
 rp A 1                # reads A/1.in
-rc A 1
 tp A                  # test Python on all A/*.in
-tc A                  # compile once, test all C++
 \end{lstlisting}
 \end{minipage}\par
 \hint{Pair \texttt{A/1.in} with expected \texttt{A/1.out}.
 Replace the copied samples for each problem.
-All cases run; any failure gives a nonzero status. Spacing/blank lines are
+All cases run and print \texttt{OK}/\texttt{FAIL}. Spacing/blank lines are
 ignored; custom or floating-point outputs need manual checks.}
 \hint{\texttt{tmpl} keeps existing files. Letters accept either case.
 \texttt{rp A sample} reads \texttt{A/sample.in}; no input argument uses stdin.}
@@ -36,15 +32,10 @@ ignored; custom or floating-point outputs need manual checks.}
 \columnbreak
 \par\noindent\begin{minipage}{\linewidth}
 \subsection{s.sh (Bash)}\label{setup:commands}
-\lstinputlisting[language=bash,basicstyle=\ttfamily\fontsize{8}{8}\selectfont,firstline=6,lastline=38]{../setup.sh}
+\lstinputlisting[language=bash,basicstyle=\ttfamily\fontsize{8}{8}\selectfont,firstline=6,lastline=24]{../setup.sh}
 \end{minipage}\par
 
 \columnbreak
-\par\noindent\begin{minipage}{\linewidth}
-\subsection{tmpl/cpp.cpp}\label{setup:cpp}
-\lstinputlisting[style=cpp,basicstyle=\ttfamily\fontsize{8}{8.5}\selectfont]{../tmpl/cpp.cpp}
-\end{minipage}\par
-
 \par\noindent\begin{minipage}{\linewidth}
 \subsection{tmpl/py.py}\label{setup:python}
 \lstinputlisting[style=python,basicstyle=\ttfamily\fontsize{8}{8.5}\selectfont]{../tmpl/py.py}

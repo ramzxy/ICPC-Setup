@@ -218,11 +218,13 @@ After checking the desktop, tools, persistence and sample programs:
    If several clones run together, check unique guest identities/hostnames and
    DHCP leases as well as their virtual MAC addresses.
 3. Keep `clean-start` before any contest folders, shell functions or personal
-   editor settings are added. Rehearse manually creating `tmpl/py.py`,
-   `tmpl/cpp.cpp` and the commands from the printed guide. Do not auto-source the
+   editor settings are added. Rehearse manually creating `tmpl/py.py`
+   and `s.sh` from the printed guide; add the separate C++ fallback only when
+   needed. Do not auto-source the
    repo's setup script in this exercise.
 4. Reboot once, verify files persist, and test terminal input, sample files and
-   `tp`/`tc` in both languages. Export solutions before reverting a practice clone.
+   `tp`. Separately rehearse the optional C++ setup and `tc`. Export solutions
+   before reverting a practice clone.
 5. For a mock contest, allow access to the practice DOMjudge endpoint and any
    intended local documentation. Restrict general Internet access at the VM's
    network/firewall while keeping the Proxmox management console reachable.

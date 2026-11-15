@@ -10,29 +10,38 @@ In Bash, from this repository:
 ```sh
 source ./setup.sh ../contest
 cd ../contest
-tmpl                    # A/ through N/, both templates in every folder
+tmpl                    # A/ through N/, Python template in every folder
 rp A                    # Python, terminal input
 rp A 1                  # Python with A/1.in
-rc A 1                  # compile and run C++ with A/1.in
 tp A                    # check Python against all A/*.in + A/*.out
-tc A                    # compile once and check all C++ samples
 ```
 
 `tmpl` preserves existing files. Any input basename works: `rp A sample` reads
 `A/sample.in`. Omit the input argument for terminal input, or use `< file`.
 Run the commands from the workspace root. In a new Bash terminal, source the
-setup again; no shell startup files are required. `tp`/`tc` report every case
-and fail overall if any case fails; expected `.out` files stay untouched.
+setup again; no shell startup files are required. `tp` reports `OK`/`FAIL`
+for every case; expected `.out` files stay untouched. Use `rp` to debug execution.
 
 For manually typing the setup at a contest, see [the setup guide](docs/setup.md).
 The Python template uses normal `input()` and includes `ints()` for integer lines.
+
+For a problem that needs C++, load the optional commands and copy its starter
+only into that problem's directory (from the contest workspace):
+
+```sh
+source /path/to/ICPC-Setup/optional/cpp/c.sh
+cp -n /path/to/ICPC-Setup/optional/cpp/cpp.cpp A/cpp.cpp
+rc A 1
+tc A                    # compile once and check all C++ samples
+```
 
 ## Repository layout
 
 | Directory | Contents |
 | --- | --- |
 | [notebook/](notebook/README.md) | Current LaTeX guide and printable PDF |
-| [tmpl/](tmpl/) | The two current contest templates |
+| [tmpl/](tmpl/) | Default Python contest template |
+| [optional/cpp/](optional/cpp/) | C++ starter and extra `rc`/`tc` commands |
 | [reference/](reference/README.md) | Reusable C++/Python code and a stress-test script |
 | [tests/](tests/README.md) | Setup, reference-code and mathematics checks |
 | [docs/](docs/setup.md) | Setup and practice guides |
@@ -42,10 +51,11 @@ The Python template uses normal `input()` and includes `ints()` for integer line
 | [deploy/charts/domjudge/](deploy/charts/domjudge/README.md) | Helm chart, optional HTTPS and experimental k3s worker |
 | [archive/](archive/README.md) | Previous BAPC PDFs and sources |
 
-`setup.sh` installs the current templates and defines the terminal functions.
+`setup.sh` installs the Python template and defines `tmpl`, `rp` and `tp`.
 The current print copy is [notebook/notebook.pdf](notebook/notebook.pdf), built
 from [notebook/notebook.tex](notebook/notebook.tex). Page 1 contains the indexes
-and setup; Python, C++ and algorithms/mathematics then have separate page ranges.
+and Python setup; Python, optional C++, team algorithms and general
+algorithms/mathematics then have separate page ranges.
 The target is **25 reference pages plus the cover**. The index follows page labels
 automatically; the build rejects more than 25 reference pages.
 

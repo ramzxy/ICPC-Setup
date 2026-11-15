@@ -1,13 +1,14 @@
 # Current NWERC guide
 
 Edit `notebook.tex`; print `notebook.pdf`. Numbering starts at reference page 1
-after the cover. Page 1 contains the separate Python, C++ and algorithm indexes
+after the cover. Page 1 contains separate Python, C++, team-algorithm and general-reference indexes
 and workspace setup. Each reference part starts on a fresh page; content flows
 across columns within that part. Each setup source file stays in one column.
 
 The target is 25 reference pages plus the cover. The index follows labels
 automatically, and the build rejects more than 25 reference pages. Pale blue,
-green and peach page headers match the Python, C++ and algorithm index headings.
+green, purple and peach page headers match the Python, C++, team-algorithm
+and general-reference index headings.
 
 ## Sources
 
@@ -16,9 +17,11 @@ green and peach page headers match the Python, C++ and algorithm index headings.
 | `notebook.tex` | Shared layout, colors and page-separated reading order |
 | `sections/index.tex` | Separate topic indexes with automatic page references |
 | `sections/workspace.tex` | Printed setup guide and actual template listings |
-| `../tmpl/`, `../setup.sh` | Current starter files and terminal functions |
+| `../tmpl/`, `../setup.sh` | Default Python starter and terminal functions |
+| `../optional/cpp/`, `sections/cpp-setup.tex` | C++ starter and separate `c.sh` fallback |
 | `sections/python-language.tex` | Python syntax and standard-library APIs |
 | `sections/cpp-language.tex` | C++17 syntax and standard-library APIs |
+| `sections/team-algorithms.tex` | Algorithms we have worked through: LIS and LNDS |
 | `sections/math/` | Everyday formulas, number theory, graphs and probability |
 | `sections/math/SOURCES.md` | Mathematics sources and verification notes |
 | `sections/algorithm-notes.tex` | Technique selection and pitfalls |
@@ -40,7 +43,8 @@ source. Build files and visual checks go in the ignored `.build/` directory.
 The exported `notebook.pdf` is the print copy; refresh it after source edits.
 An optional output directory passed to `build.sh` is relative to `notebook/`.
 
-The printed setup reads the actual templates and the marked function block in
-`../setup.sh`. If that block moves, update its main and optional-test listing line ranges in
-`sections/workspace.tex`. Keep examples compatible with C++17 and Python 3.10,
+The printed setup reads the Python template and marked function block in
+`../setup.sh`. If that block moves, update its listing line range in
+`sections/workspace.tex`. The C++ part separately reads the optional C++ files.
+Keep examples compatible with C++17 and Python 3.10,
 then check compilation, page boundaries and the rendered PDF after changes.

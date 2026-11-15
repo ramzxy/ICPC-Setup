@@ -21,6 +21,7 @@
 % Light section tints; black text keeps the printed headers readable.
 \definecolor{pythonaccent}{RGB}{221,230,239}
 \definecolor{cppaccent}{RGB}{223,233,220}
+\definecolor{teamaccent}{RGB}{232,224,239}
 \definecolor{algorithmaccent}{RGB}{237,226,218}
 \colorlet{pageaccent}{black!15}
 
@@ -147,8 +148,20 @@
 \begin{multicols*}{3}
 \raggedcolumns\raggedright
 \label{part:cpp:first}
+\input{sections/cpp-setup}
 \input{sections/cpp-language}
 \label{part:cpp:last}
+\end{multicols*}
+\clearpage
+
+\colorlet{pageaccent}{teamaccent}
+\renewcommand{\supplementtitle}{NWERC | Team algorithms}
+\begin{multicols*}{3}
+\raggedcolumns\raggedright
+\lstset{style=python}
+\label{part:team:first}
+\input{sections/team-algorithms}
+\label{part:team:last}
 \end{multicols*}
 \clearpage
 

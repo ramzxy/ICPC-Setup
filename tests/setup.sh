@@ -19,12 +19,14 @@ before=$PWD
 options=$-
 source "$repo/setup.sh" "$workspace" >/dev/null
 test "$before" = "$PWD" && test "$options" = "$-"
+test ! -e "$workspace/tmpl/cpp.cpp"
+if declare -F rc >/dev/null || declare -F tc >/dev/null; then exit 1; fi
 cd "$workspace"
 mkdir -p tmpl/nested
 printf "copied\n" > tmpl/nested/note
 tmpl
 for letter in {A..N}; do
-    test -f "$letter/py.py" && test -f "$letter/cpp.cpp"
+    test -f "$letter/py.py" && test ! -e "$letter/cpp.cpp"
     test "$(cat "$letter/nested/note")" = copied
     test ! -e "$letter/tmpl"
 done
@@ -32,7 +34,7 @@ test ! -e O && test ! -e Z
 printf '# keep\n' >> A/py.py
 old=$(cksum A/py.py)
 tmpl
-test "$old" = "$(cksum A/py.py)" && test -f N/cpp.cpp
+test "$old" = "$(cksum A/py.py)" && test -f N/py.py
 test ! -e A/tmpl
 printf 'print(int(input()))\n' >> A/py.py
 test "$(printf '42\n' | rp a)" = 42
@@ -58,8 +60,6 @@ with open('python-runs', 'a') as log:
     print(s, file=log)
 print(s)
 print('debug', file=sys.stderr)
-if s == 'runtime':
-    sys.exit(3)
 PY
 printf '42\n' > D/1.in
 printf '42\n' > D/1.out
@@ -71,34 +71,32 @@ test "$(grep -c '^OK$' out)" -eq 2
 grep -q debug err
 test "$samples" = "$(cksum D/*.in D/*.out)"
 
-# All later cases must run after a mismatch, a missing answer, and a process
-# that prints the expected answer but exits nonzero. Run inside `if` so these
-# checks cannot accidentally rely on the caller's `set -e` behavior.
+# All later cases must run after a mismatch or missing expected output.
 printf '12\n' > D/1.in
 printf '1 2\n' > D/1.out
 printf 'ok\n' > D/2.in
 printf 'ok\n' > D/2.out
 printf 'missing\n' > D/3.in
-printf 'runtime\n' > D/4.in
-printf 'runtime\n' > D/4.out
+printf 'middle\n' > D/4.in
+printf 'middle\n' > D/4.out
 printf 'after\n' > D/5.in
 printf 'after\n' > D/5.out
 samples=$(cksum D/*.in D/*.out)
 : > python-runs
-if tp d > out 2>err; then exit 1; fi
-test "$(grep -c '^OK$' out)" -eq 2
-test "$(grep -c '^FAIL$' out)" -eq 3
+tp d > out 2>err
+test "$(grep -c '^OK$' out)" -eq 3
+test "$(grep -c '^FAIL$' out)" -eq 2
 for sample in 1 2 3 4 5; do grep -q "D/$sample.in" out; done
-grep -q '^runtime' python-runs
+grep -q '^middle' python-runs
 test "$(tail -1 python-runs | tr -d '\r')" = after
 test "$samples" = "$(cksum D/*.in D/*.out)"
 test ! -e D/3.out
-if tp N > out 2>err; then exit 1; fi
-shopt -s nullglob
-if tp n > out 2>err; then exit 1; fi
-shopt -u nullglob
 
+source "$repo/optional/cpp/c.sh"
+test "$options" = "$-"
+test ! -e B/cpp.cpp
 if command -v g++ >/dev/null; then
+    cp "$repo/optional/cpp/cpp.cpp" B/cpp.cpp
     sed '/cin.tie/a\    int n; cin >> n; cout << n << char(10);' B/cpp.cpp > echo.cpp
     cp echo.cpp B/cpp.cpp
     test "$(printf '44\n' | rc b)" = 44
@@ -128,7 +126,7 @@ int main() {
     getline(cin, s);
     ofstream("cpp-runs", ios::app) << s << '\n';
     cout << s << '\n';
-    return s == "runtime" ? 3 : 0;
+    return 0;
 }
 CPP
     printf '42\n' > E/1.in
@@ -141,11 +139,11 @@ CPP
     cp D/*.in D/*.out E/
     samples=$(cksum E/*.in E/*.out)
     : > cpp-runs
-    if tc e > out 2>err; then exit 1; fi
-    test "$(grep -c '^OK$' out)" -eq 2
-    test "$(grep -c '^FAIL$' out)" -eq 3
+    tc e > out 2>err
+    test "$(grep -c '^OK$' out)" -eq 3
+    test "$(grep -c '^FAIL$' out)" -eq 2
     for sample in 1 2 3 4 5; do grep -q "E/$sample.in" out; done
-    grep -q '^runtime' cpp-runs
+    grep -q '^middle' cpp-runs
     test "$(tail -1 cpp-runs | tr -d '\r')" = after
     test "$samples" = "$(cksum E/*.in E/*.out)"
     test ! -e E/3.out
@@ -158,6 +156,7 @@ CPP
     if tc B </dev/null > out 2>err; then exit 1; fi
     test ! -s out
 fi
+test ! -e A/cpp.cpp && test ! -e N/cpp.cpp
 # The paper block is self-contained, with no installer state.
 sed -n '/^# BEGIN CONTEST COMMANDS$/,/^# END CONTEST COMMANDS$/p' \
     "$repo/setup.sh" > "$test_dir/block"

@@ -117,23 +117,27 @@ mkdir -p rehearsal-01/tmpl
 cd rehearsal-01
 ```
 
-Now type the two templates into `tmpl/py.py` and `tmpl/cpp.cpp`, then
-type `tmpl`, `rc` and `rp` from reference page 1 (plus the optional sample-test
-block for `tp`/`tc`). Use `nano` or `vim` if
+Now type the Python template into `tmpl/py.py`, then
+save the `tmpl`, `rp` and `tp` functions from reference page 1 in `s.sh`.
+Use `nano` or `vim` if
 you want a terminal-only rehearsal. Do not source `/repo/setup.sh` in this mode.
-Finally, check both languages:
+Finally, check the Python setup with a tiny echo solution:
 
 ```sh
+source s.sh
 tmpl
+printf 'print(int(input()))\n' >> A/py.py
 printf '42\n' | rp A
-printf '42\n' | rc A
 printf '42\n' > A/1.in
+printf '42\n' > A/1.out
 rp A 1
-rc A 1
+tp A
 ```
 
-Each should print `42`. Open a second container session to rehearse entering the
-terminal functions again; files persist, functions belong only to each shell.
+The runs should print `42`, and the sample test should report `OK`. Open a second
+container session and run `source s.sh` again; files persist, functions belong
+only to each shell. Rehearse the separate `c.sh` and per-problem `cpp.cpp` from
+the C++ section when you want to practice the fallback too.
 For a new rehearsal, use another folder name instead of deleting old solutions.
 
 ### Convenient coding practice

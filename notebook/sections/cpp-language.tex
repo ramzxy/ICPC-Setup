@@ -28,12 +28,12 @@ string line;
 getline(cin, line);               // next line, spaces retained
 // getline(cin >> ws, line);       // skips ALL leading whitespace
 cerr << "n = " << n << '\n';      // stderr: stays in terminal
-dbg(n);                          // template: only with -DLOCAL
+dbg(n);                          // template: prints to stdout
 \end{lstlisting}
 \hint{\texttt{>>} leaves the newline behind. \texttt{getline} removes its
 delimiter but preserves other spaces; \texttt{>> ws} also skips blank lines.
 Redirecting stdout with \texttt{> out.txt} leaves stderr visible.
-Raw \texttt{cerr} always runs; \texttt{dbg} is conditional on \texttt{LOCAL}.}
+Raw \texttt{cerr} always runs; remove \texttt{dbg} calls before testing or submitting.}
 
 \subsection{Declarations, loops and references}\label{cpp:syntax}
 \begin{lstlisting}[style=cpp]
