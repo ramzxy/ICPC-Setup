@@ -1,30 +1,21 @@
-\section{Optional C++ setup}\label{cpp:setup}
-When a problem needs C++, save \texttt{cpp.cpp} directly in that problem's
-directory (for example \texttt{A/cpp.cpp}). Save the extra shell functions in
-\texttt{contest/c.sh}; keep C++ out of the default \texttt{tmpl/} directory.
+\subsection{Optional C++ setup}\label{cpp:setup}
+\hint{Only when needed: save \texttt{c.sh} in \texttt{contest/}
+and \texttt{cpp.cpp} in the chosen problem directory.}
 
 \par\noindent\begin{minipage}{\linewidth}
-\subsection{c.sh}\label{setup:cpp:commands}
+\textbf{c.sh}\label{setup:cpp:commands}
 \lstinputlisting[language=bash,basicstyle=\ttfamily\fontsize{8}{8.5}\selectfont]{../optional/cpp/c.sh}
 \end{minipage}\par
-\hint{Load \texttt{s.sh} first: \texttt{tc} reuses its \texttt{\_t} sample-test helper.}
 
 \par\noindent\begin{minipage}{\linewidth}
-\subsection{A/cpp.cpp}\label{setup:cpp}
+\textbf{A/cpp.cpp}\label{setup:cpp}
 \lstinputlisting[style=cpp,basicstyle=\ttfamily\fontsize{8}{8.5}\selectfont]{../optional/cpp/cpp.cpp}
 \end{minipage}\par
-\hint{\texttt{dbg(x)} prints to stdout; remove calls before testing or submitting.
-The line in \texttt{main()} enables faster I/O. Use \texttt{cin/cout}
-consistently; flush explicitly for interactive problems.}
-
-\subsection{Enable and run}
 \begin{lstlisting}[language=bash]
-# From contest/, after saving the files:
-source c.sh            # repeat in each terminal
-rc A                   # compile and run, stdin
-rc A 1                 # read A/1.in
-tc A                   # compile once; test all samples
+source c.sh   # after source s.sh; repeat per terminal
+rc A         # compile and run, stdin
+rc A 1       # read A/1.in
+tc A         # compile once; compare all samples
 \end{lstlisting}
-\hint{With this repo available: source \texttt{optional/cpp/c.sh} by its full
-path and copy \texttt{optional/cpp/cpp.cpp} to the chosen problem directory.
-Existing Python solutions and samples stay in place.}
+\hint{Remove \texttt{dbg(...)} before testing/submitting.
+Use \texttt{cin/cout}; flush explicitly for interactive problems.}

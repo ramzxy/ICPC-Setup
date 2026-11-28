@@ -3,7 +3,9 @@
 Edit `notebook.tex`; print `notebook.pdf`. Numbering starts at reference page 1
 after the cover. Page 1 contains separate Python, C++, team-algorithm and general-reference indexes
 and workspace setup. Each reference part starts on a fresh page; content flows
-across columns within that part. Each setup source file stays in one column.
+across columns within that part. The setup page has directory structure and Bash
+on the left, Python and imports in the middle, and optional C++ on the right.
+Each setup source file stays in one column.
 
 The target is 25 reference pages plus the cover. The index follows labels
 automatically, and the build rejects more than 25 reference pages. Pale blue,
@@ -45,6 +47,7 @@ An optional output directory passed to `build.sh` is relative to `notebook/`.
 
 The printed setup reads the Python template and marked function block in
 `../setup.sh`. If that block moves, update its listing line range in
-`sections/workspace.tex`. The C++ part separately reads the optional C++ files.
+`sections/workspace.tex`. The setup page also reads the optional C++ files through
+`sections/cpp-setup.tex`.
 Keep examples compatible with C++17 and Python 3.10,
 then check compilation, page boundaries and the rendered PDF after changes.

@@ -11,29 +11,12 @@ contest/
 \end{lstlisting}
 
 \par\noindent\begin{minipage}{\linewidth}
-\subsection{Create and run}\label{setup:debug}
-\begin{lstlisting}[language=bash]
-mkdir -p contest/tmpl
-cd contest            # save files as shown
-source s.sh           # repeat in each terminal
-tmpl                  # copy tmpl/ into A-N
-rp A                  # Python, terminal input
-rp A 1                # reads A/1.in
-tp A                  # test Python on all A/*.in
-\end{lstlisting}
-\end{minipage}\par
-\hint{Pair \texttt{A/1.in} with expected \texttt{A/1.out}.
-Replace the copied samples for each problem.
-All cases run and print \texttt{OK}/\texttt{FAIL}. Spacing/blank lines are
-ignored; custom or floating-point outputs need manual checks.}
-\hint{\texttt{tmpl} keeps existing files. Letters accept either case.
-\texttt{rp A sample} reads \texttt{A/sample.in}; no input argument uses stdin.}
-
-\columnbreak
-\par\noindent\begin{minipage}{\linewidth}
 \subsection{s.sh (Bash)}\label{setup:commands}
 \lstinputlisting[language=bash,basicstyle=\ttfamily\fontsize{8}{8}\selectfont,firstline=6,lastline=24]{../setup.sh}
 \end{minipage}\par
+\hint{From \texttt{contest/}: \texttt{source s.sh}, then \texttt{tmpl} creates A--N.
+\texttt{rp A [sample]} runs Python; \texttt{tp A} compares all \texttt{A/*.in}
+with matching \texttt{.out} files (\texttt{OK}/\texttt{FAIL}, ignoring spacing/blank lines).}
 
 \columnbreak
 \par\noindent\begin{minipage}{\linewidth}
@@ -63,3 +46,6 @@ Remove \texttt{dbg(...)} calls before testing or submitting.}
 \bottomrule
 \end{tabularx}}
 \end{minipage}\par
+
+\columnbreak
+\input{sections/cpp-setup}
