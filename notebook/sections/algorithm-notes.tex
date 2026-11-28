@@ -140,7 +140,7 @@ or weighted trees with nonnegative edge lengths; do not apply this
 shortcut to arbitrary graphs or negative edge lengths.
 
 \subsection{String techniques}\label{algo:strings}
-Start with Python string operations or C++ \texttt{find} for ordinary
+Start with Python string operations for ordinary
 parsing and a small number of searches; account for copied slices.
 \textbf{Frequencies/parity:} two words are anagrams iff their frequency
 tables match. A multiset can form a palindrome iff at most one count is odd.
@@ -166,8 +166,8 @@ boundary points are kept. Polygon vertices must be in boundary order for
 shoelace area. For farthest-pair questions, first restrict to hull vertices;
 a hull alone does not make an all-pairs scan linear.
 Avoid a floating-point tolerance inside an ordering comparator unless
-transitivity is preserved. Check every product and accumulated sum for
-C++ overflow; delay square roots and division where possible.
+transitivity is preserved. Keep integer predicates exact;
+delay square roots and division where possible.
 
 \subsection{Finite impartial games}\label{algo:games}
 Under normal play, a state with no legal move loses. A state wins iff

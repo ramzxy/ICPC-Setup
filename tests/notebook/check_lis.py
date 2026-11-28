@@ -5,7 +5,7 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[2]
-TEX = (ROOT / "notebook/sections/team-algorithms.tex").read_text()
+TEX = (ROOT / "notebook/sections/l1-algorithms.tex").read_text()
 
 
 def listing(label):
@@ -30,7 +30,7 @@ def main():
     cases += [tuple(range(100)), tuple(range(100, 0, -1)),
               (10**18, -10**18, 0, 0, 10**18)]
     expected = [(oracle(a, False), oracle(a, True)) for a in cases]
-    source = listing("team:lis:python")
+    source = listing("l1:lis:python")
     for nondecreasing in (False, True):
         namespace = {}
         code = source.replace("bisect_left", "bisect_right") if nondecreasing else source

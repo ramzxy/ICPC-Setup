@@ -1,0 +1,423 @@
+\entry{bfs}{Breadth-first search and multiple sources}
+Unweighted shortest distances, $O(n+m)$ time and space.
+\texttt{g[u]} lists outgoing neighbours. Seed all sources at distance 0
+for distance to the nearest source. Unreachable distance is $-1$.
+\begin{lstlisting}[label=enc:bfs:code]
+from collections import deque
+
+def bfs(g, sources):
+    dist, parent = [-1]*len(g), [-1]*len(g)
+    q = deque()
+    for s in sources:
+        if dist[s] == -1:
+            dist[s] = 0; q.append(s)
+    while q:
+        u = q.popleft()
+        for v in g[u]:
+            if dist[v] == -1:
+                dist[v] = dist[u] + 1
+                parent[v] = u
+                q.append(v)
+    return dist, parent
+\end{lstlisting}
+Mark when enqueuing, not when dequeuing. Reconstruct a reachable target
+by following parent pointers to $-1$, then reverse.
+For a grid, generate valid adjacent cells on demand; flatten $(r,c)$ to
+$rW+c$ to save Python tuple/dict overhead. Add a state component for parity,
+keys, remaining resources, etc.; BFS is over complete states.
+
+\entry{zero-one-bfs}{0--1 BFS}
+Shortest paths with edge weights exactly 0 or 1; adjacency pairs $(v,w)$.
+Push weight-0 relaxations to the deque front and weight-1 to the back.
+Time $O(n+m)$; \texttt{inf} means unreachable.
+\begin{lstlisting}[label=enc:zero-one-bfs:code]
+from collections import deque
+from math import inf
+
+def bfs01(g, s):
+    d = [inf] * len(g); d[s] = 0
+    q = deque([(0, s)])
+    while q:
+        old, u = q.popleft()
+        if old != d[u]: continue
+        for v, w in g[u]:
+            if old + w < d[v]:
+                d[v] = old + w
+                if w: q.append((d[v], v))
+                else: q.appendleft((d[v], v))
+    return d
+\end{lstlisting}
+For arbitrary nonnegative weights use Dijkstra (L1); for negative edges
+use Bellman--Ford or exploit a DAG. Ordinary BFS minimizes edge count,
+not sum of arbitrary weights.
+
+\entry{bellman-ford}{Bellman--Ford and negative cycles}
+$n$ vertices, list of directed $(u,v,w)$ edges. Negative weights allowed.
+$O(nm)$ time, $O(n)$ space. Returns distances and whether a negative
+cycle is reachable from $s$.
+\begin{lstlisting}[label=enc:bellman-ford:code]
+from math import inf
+
+def bellman_ford(n, edges, s):
+    d = [inf] * n; d[s] = 0
+    changed = False
+    for _ in range(n):
+        changed = False
+        for u, v, w in edges:
+            if d[u] != inf and d[u] + w < d[v]:
+                d[v] = d[u] + w
+                changed = True
+        if not changed: break
+    return d, changed
+\end{lstlisting}
+An improvement on pass $n$ proves a reachable negative cycle.
+Its downstream vertices have no finite shortest distance; propagate from
+all vertices improved on the last pass. To detect a negative cycle
+\emph{anywhere}, initialize every distance to 0 (a virtual super-source).
+To reconstruct one, store relaxation predecessors, follow $n$ times from
+a last-pass improvement to enter the cycle, then follow until repeated.
+
+\entry{floyd}{Floyd--Warshall: all-pairs shortest paths}
+Dense graphs, negative edges allowed. Input is a square distance matrix:
+diagonal 0, minimum direct-edge weight, infinity when absent.
+$O(n^3)$ time, $O(n^2)$ space; returns a copy.
+\begin{lstlisting}[label=enc:floyd:code]
+from math import inf
+
+def floyd(a):
+    d = [row[:] for row in a]
+    n = len(d)
+    for k in range(n):
+        for i in range(n):
+            if d[i][k] == inf: continue
+            dik, row = d[i][k], d[i]
+            for j in range(n):
+                row[j] = min(row[j], dik + d[k][j])
+    return d
+\end{lstlisting}
+$k$ must be the outer loop. A negative diagonal $d[k][k]<0$ marks a
+negative cycle; $(i,j)$ is unbounded below iff $i$ reaches such a $k$
+and $k$ reaches $j$. Boolean variant: transitive closure with OR/AND.
+Python integer bitsets can propagate reachability rows efficiently:
+for each $k$, if row $i$ contains $k$, OR row $k$ into row $i$.
+
+\entry{topological}{Topological sort and DAG dynamic programming}
+Directed acyclic graphs only. Kahn's algorithm: $O(n+m)$;
+return \texttt{None} if a directed cycle exists.
+\begin{lstlisting}[label=enc:topological:code]
+from collections import deque
+
+def topological(g):
+    indeg = [0] * len(g)
+    for row in g:
+        for v in row: indeg[v] += 1
+    q = deque(i for i, d in enumerate(indeg) if d == 0)
+    order = []
+    while q:
+        u = q.popleft(); order.append(u)
+        for v in g[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0: q.append(v)
+    return order if len(order) == len(g) else None
+\end{lstlisting}
+Use a min-heap instead of a deque for the lexicographically smallest order.
+In this order, relax edges for shortest/longest weighted paths, even with
+negative weights. Count paths with $ways[v]{+}{=}ways[u]$, initializing
+the chosen source to 1. Process reverse order for values depending on successors.
+Parallel edges count as separate path choices unless deduplicated.
+
+\entry{dfs}{Iterative DFS and tree traversal order}
+For a rooted \textbf{tree}, parent-before-child order followed in reverse
+gives child-before-parent DP without recursion. $O(n)$ time/space.
+\begin{lstlisting}[label=enc:dfs:code]
+def root_tree(g, root=0):
+    parent = [-1] * len(g)
+    parent[root] = root
+    order = [root]
+    for u in order:
+        for v in g[u]:
+            if v != parent[u]:
+                parent[v] = u
+                order.append(v)
+    return parent, order
+\end{lstlisting}
+For a general graph, use a visited array; the parent-only check is insufficient.
+For true DFS entry/exit times, use stack frames $(u,next\_edge)$ or
+explicit entering/leaving events. With DFS intervals $[tin[u],tout[u])$,
+$u$ is ancestor of $v$ iff $tin[u]\le tin[v]<tout[u]$.
+Recursive snippets elsewhere need a sufficient recursion limit and stack;
+on long paths prefer iterative traversal rather than an enormous recursion limit.
+
+\entry{bipartite}{Bipartite colouring and odd cycles}
+Undirected graph: colour each component with two colours by BFS/DFS.
+An edge with equal endpoint colours proves an odd cycle. $O(n+m)$.
+\begin{lstlisting}[label=enc:bipartite:code]
+from collections import deque
+
+def bipartite(g):
+    color = [-1] * len(g)
+    for s in range(len(g)):
+        if color[s] != -1: continue
+        color[s] = 0; q = deque([s])
+        while q:
+            u = q.popleft()
+            for v in g[u]:
+                if color[v] == -1:
+                    color[v] = color[u] ^ 1; q.append(v)
+                elif color[v] == color[u]:
+                    return None
+    return color
+\end{lstlisting}
+An undirected graph is bipartite iff it has no odd cycle, including a
+self-loop. On each component the colouring may be flipped independently.
+For parity constraints $color[u]\oplus color[v]=w$, propagate XOR labels
+and reject inconsistencies; a parity DSU supports online merges.
+
+\entry{matching}{Bipartite matching and minimum vertex cover}
+Left vertices $0\ldots L-1$, right $0\ldots R-1$; \texttt{g[u]} lists
+right neighbours. Kuhn augmenting paths: $O(Lm)$ worst case, $O(L+R)$ space.
+\begin{lstlisting}[label=enc:matching:code]
+def matching(g, right_count):
+    match = [-1] * right_count
+    def augment(u):
+        if seen[u]: return False
+        seen[u] = True
+        for v in g[u]:
+            if match[v] == -1 or augment(match[v]):
+                match[v] = u
+                return True
+        return False
+    for u in range(len(g)):
+        seen = [False] * len(g)
+        augment(u)
+    return match
+\end{lstlisting}
+Returned array maps right to left; number matched is count of nonnegative
+entries. For larger instances use Hopcroft--Karp, $O(m\sqrt{L+R})$.
+K\"onig: maximum matching size = minimum vertex cover size.
+From unmatched left vertices, traverse unmatched edges left-to-right and
+matched edges right-to-left. If reached sets are $Z_L,Z_R$, the cover is
+$(L\setminus Z_L)\cup Z_R$. Its complement is a maximum independent set.
+For a DAG, minimum vertex-disjoint path cover has size $n-maximum\_matching$
+on split vertices, with one bipartite edge for every DAG edge.
+
+\entry{scc}{Strongly connected components: Kosaraju}
+Directed graph; $O(n+m)$ time/space. Iterative implementation avoids
+deep Python recursion. Returns component ID per vertex and component count.
+\begin{lstlisting}[label=enc:scc:code]
+def scc(g):
+    n = len(g); rev = [[] for _ in g]
+    for u in range(n):
+        for v in g[u]: rev[v].append(u)
+    seen, order = [False]*n, []
+    for s in range(n):
+        if seen[s]: continue
+        seen[s] = True; stack = [(s, 0)]
+        while stack:
+            u, i = stack[-1]
+            if i == len(g[u]):
+                order.append(u); stack.pop()
+            else:
+                v = g[u][i]; stack[-1] = (u, i+1)
+                if not seen[v]:
+                    seen[v] = True; stack.append((v, 0))
+    comp, count = [-1]*n, 0
+    for s in reversed(order):
+        if comp[s] != -1: continue
+        comp[s] = count; stack = [s]
+        while stack:
+            u = stack.pop()
+            for v in rev[u]:
+                if comp[v] == -1:
+                    comp[v] = count; stack.append(v)
+        count += 1
+    return comp, count
+\end{lstlisting}
+Contract each SCC to obtain a DAG. In this implementation IDs increase
+along condensation edges. Deduplicate edges if counting indegrees/path choices.
+A component is cyclic if it has $>1$ vertex or a self-loop.
+
+\entry{two-sat}{2-SAT via implication graphs}
+Boolean variables $x_i$, literals encoded as $2i$ for $x_i$ and
+$2i+1$ for $\neg x_i$; negate by XOR 1.
+Clause $(a\lor b)$ adds $\neg a\to b$ and $\neg b\to a$.
+Depends on \texttt{scc}; $O(n+m)$ for $m$ clauses.
+\begin{lstlisting}[label=enc:two-sat:code]
+def two_sat(n, clauses):
+    g = [[] for _ in range(2*n)]
+    for a, b in clauses:
+        g[a ^ 1].append(b)
+        g[b ^ 1].append(a)
+    c, _ = scc(g)
+    if any(c[2*i] == c[2*i+1] for i in range(n)):
+        return None
+    return [c[2*i] > c[2*i+1] for i in range(n)]
+\end{lstlisting}
+Force $a$: clause $(a,a)$. Implication $a\Rightarrow b$:
+$(\neg a\lor b)$. Equality: both implications. XOR: $(a\lor b)$
+and $(\neg a\lor\neg b)$. At most one: $\neg a\lor\neg b$.
+The assignment comparison depends on SCC ordering; the shown sign matches
+the Kosaraju implementation above. Arbitrary 3-literal clauses are not 2-SAT.
+
+\entry{bridges}{Bridges and articulation points}
+Undirected graph; adjacency pairs $(v,edge\_id)$, same ID in both directions.
+Unique IDs let parallel edges work. Recursive DFS, $O(n+m)$.
+\begin{lstlisting}[label=enc:bridges:code]
+def bridges_cuts(g):
+    n = len(g); tin = [-1]*n; low = [0]*n
+    bridges, cuts, timer = [], set(), 0
+    def dfs(u, pe=-1):
+        nonlocal timer
+        tin[u] = low[u] = timer; timer += 1
+        children = 0
+        for v, eid in g[u]:
+            if eid == pe: continue
+            if tin[v] != -1:
+                low[u] = min(low[u], tin[v])
+            else:
+                dfs(v, eid); children += 1
+                low[u] = min(low[u], low[v])
+                if low[v] > tin[u]: bridges.append(eid)
+                if pe != -1 and low[v] >= tin[u]:
+                    cuts.add(u)
+        if pe == -1 and children > 1: cuts.add(u)
+    for u in range(n):
+        if tin[u] == -1: dfs(u)
+    return bridges, cuts
+\end{lstlisting}
+$low[u]$ is the smallest discovery time reachable from $u$'s DFS subtree
+using tree edges and at most one back edge.
+Removing bridges leaves 2-edge-connected components. For vertex-biconnected
+blocks, keep an edge stack and pop a block when $low[v]\ge tin[u]$.
+
+\entry{euler-tour}{Euler trails: Hierholzer}
+Use every edge once. Undirected adjacency $(v,id)$ with IDs $0\ldots m-1$;
+parallel edges allowed. $O(n+m)$; returns vertices or \texttt{None}.
+Choose an odd-degree vertex as $s$ when there are two odd degrees.
+\begin{lstlisting}[label=enc:euler-tour:code]
+def euler_trail(g, m, s):
+    pos, used = [0]*len(g), [False]*m
+    stack, out = [s], []
+    while stack:
+        u = stack[-1]
+        while pos[u] < len(g[u]) and used[g[u][pos[u]][1]]:
+            pos[u] += 1
+        if pos[u] == len(g[u]):
+            out.append(stack.pop())
+        else:
+            v, eid = g[u][pos[u]]; pos[u] += 1
+            used[eid] = True; stack.append(v)
+    return out[::-1] if len(out) == m+1 else None
+\end{lstlisting}
+\textbf{Check degrees first}: undirected, exactly 0 or 2 odd vertices;
+all nonisolated vertices connected. Directed: all balanced for a circuit,
+or one $out-in=1$ start, one $in-out=1$ end, all others balanced;
+all nonisolated vertices weakly connected. For directed graphs, store
+each edge only at its source. A path-length check alone does not replace
+degree checks. With no edges, return the chosen single vertex.
+
+\entry{kruskal}{Minimum spanning forest: Kruskal}
+Undirected weighted edges $(u,v,w)$, negative weights allowed.
+Depends on DSU. $O(m\log m)$ sorting plus near-linear unions.
+\begin{lstlisting}[label=enc:kruskal:code]
+def kruskal(n, edges):
+    dsu, chosen, total = DSU(n), [], 0
+    for u, v, w in sorted(edges, key=lambda e: e[2]):
+        if dsu.union(u, v):
+            chosen.append((u, v, w)); total += w
+    return total, chosen
+\end{lstlisting}
+Disconnected input returns a minimum spanning forest; a tree has $n-1$
+chosen edges. Cut property: a lightest edge crossing a cut can belong to
+an MST. Cycle property: a strictly heaviest edge of a cycle belongs to no MST.
+To test uniqueness, process equal-weight groups: contract components
+formed by lighter edges; a cycle among the remaining same-weight edges
+(including parallel edges) gives multiple MSTs. Then union the whole group.
+For dense implicit graphs, array-based Prim runs in $O(n^2)$ without sorting
+all possible edges; heap Prim costs $O(m\log m)$.
+
+\entry{dinic}{Maximum flow: Dinic and min-cut}
+Directed nonnegative integer capacities; parallel edges allowed, $s\ne t$.
+Residual reverse edges allow undoing flow. $O(V^2E)$ worst case;
+often much faster. Recursive blocking-flow DFS needs sufficient stack.
+\begin{lstlisting}[label=enc:dinic:code]
+from collections import deque
+
+class Dinic:
+    def __init__(self, n):
+        self.g = [[] for _ in range(n)]
+    def add(self, u, v, cap):
+        a, b = [v, cap, None], [u, 0, None]
+        a[2], b[2] = b, a
+        self.g[u].append(a); self.g[v].append(b)
+    def flow(self, s, t):
+        assert s != t
+        answer = 0; n = len(self.g)
+        while True:
+            level = [-1]*n; level[s] = 0
+            q = deque([s])
+            while q:
+                u = q.popleft()
+                for v, cap, _ in self.g[u]:
+                    if cap and level[v] < 0:
+                        level[v] = level[u]+1; q.append(v)
+            if level[t] < 0: return answer
+            it = [0]*n
+            def send(u, amount):
+                if u == t: return amount
+                while it[u] < len(self.g[u]):
+                    e = self.g[u][it[u]]; v, cap, rev = e
+                    if cap and level[v] == level[u]+1:
+                        f = send(v, min(amount, cap))
+                        if f:
+                            e[1] -= f; rev[1] += f
+                            return f
+                    it[u] += 1
+                return 0
+            bound = sum(e[1] for e in self.g[s])
+            while True:
+                f = send(s, bound)
+                if not f: break
+                answer += f
+\end{lstlisting}
+After maximum flow, residual-reachable vertices from $s$ form the source
+side of a minimum cut; original edges leaving it sum to the flow value.
+For vertex capacities, split $v$ into $v_{in}\to v_{out}$.
+For edge-disjoint paths use capacity 1. Integral capacities yield integral flows.
+
+\entry{flow-demands}{Flow with lower bounds and circulations}
+For each edge require $l_e\le f_e\le u_e$. Replace capacity by $u_e-l_e$
+and record $balance[u]-=l_e$, $balance[v]+=l_e$ for edge $u\to v$.
+Introduce super-source $S$, super-sink $T$: if $balance[v]>0$ add
+$S\to v$ with that capacity; if negative add $v\to T$ with $-balance[v]$.
+A feasible circulation exists iff max flow saturates all edges from $S$.
+Recover original flow as $l_e+$ residual-network flow on the replaced edge.
+For a feasible $s$--$t$ flow, first add a sufficiently large-capacity edge
+$t\to s$ before this reduction. To maximize afterward, remove the super
+vertices and artificial edge, retaining residual capacities, and augment $s\to t$.
+Choose ``infinity'' larger than any possible required flow, e.g. total upper
+capacities plus 1; do not use floating infinity as an integer flow capacity.
+
+\entry{functional}{Functional graphs and successor doubling}
+Each vertex has exactly one successor. Each weak component is a directed
+cycle with trees feeding into it. Peel indegree-0 vertices to isolate cycles.
+Build $up[j][v]=succ^{2^j}(v)$ in $O(n\log K)$; jump $K$ steps by its set bits.
+\begin{lstlisting}[label=enc:functional:code]
+def jump_table(succ, max_steps):
+    up = [list(succ)]
+    for _ in range(1, max(1, max_steps.bit_length())):
+        prev = up[-1]
+        up.append([prev[prev[v]] for v in range(len(succ))])
+    return up
+
+def jump(up, v, k):
+    j = 0
+    while k:
+        if k & 1: v = up[j][v]
+        j += 1; k >>= 1
+    return v
+\end{lstlisting}
+For enormous decimal step counts, walk to the cycle first, then reduce the
+remaining steps modulo cycle length. For each peeled vertex in reverse order,
+inherit cycle ID/entry and set distance-to-cycle to successor distance plus 1.
+Lifting with an aggregate stores both successor and the sum/min/etc. on its jump.

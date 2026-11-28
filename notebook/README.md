@@ -1,15 +1,15 @@
 # Current NWERC guide
 
 Edit `notebook.tex`; print `notebook.pdf`. Numbering starts at reference page 1
-after the cover. Page 1 contains separate Python, C++, team-algorithm and general-reference indexes
+after the cover. Page 1 contains separate Python, L1-algorithm and general-reference indexes
 and workspace setup. Each reference part starts on a fresh page; content flows
 across columns within that part. The setup page has directory structure and Bash
-on the left, Python and imports in the middle, and optional C++ on the right.
+and Python on the left, Bash in the middle, and imports on the right.
 Each setup source file stays in one column.
 
-The target is 25 reference pages plus the cover. The index follows labels
-automatically, and the build rejects more than 25 reference pages. Pale blue,
-green, purple and peach page headers match the Python, C++, team-algorithm
+The limit for this edition is 25 PDF pages including the cover. The index follows
+labels automatically, and the build rejects more than 24 reference pages. Pale blue,
+purple and peach page headers match the Python, L1-algorithm
 and general-reference index headings.
 
 ## Sources
@@ -17,16 +17,16 @@ and general-reference index headings.
 | Path | Purpose |
 | --- | --- |
 | `notebook.tex` | Shared layout, colors and page-separated reading order |
-| `sections/index.tex` | Separate topic indexes with automatic page references |
-| `sections/workspace.tex` | Printed setup guide and actual template listings |
+| `sections/index.tex`, `sections/encyclopedia-index-*.tex` | Indexes with automatic page references; encyclopedia entries are alphabetical |
+| `sections/workspace*.tex` | Directory/Python, Bash and import-table setup blocks |
 | `../tmpl/`, `../setup.sh` | Default Python starter and terminal functions |
-| `../optional/cpp/`, `sections/cpp-setup.tex` | C++ starter and separate `c.sh` fallback |
 | `sections/python-language.tex` | Python syntax and standard-library APIs |
-| `sections/cpp-language.tex` | C++17 syntax and standard-library APIs |
-| `sections/team-algorithms.tex` | Algorithms we have worked through: LIS and LNDS |
-| `sections/math/` | Everyday formulas, number theory, graphs and probability |
-| `sections/math/SOURCES.md` | Mathematics sources and verification notes |
-| `sections/algorithm-notes.tex` | Technique selection and pitfalls |
+| `sections/l1-algorithms.tex` | Recently used algorithms: LIS/LNDS, Dijkstra, combination masks and ranking |
+| `sections/l1-SOURCES.md` | Combination-generation/ranking sources and verification notes |
+| `sections/encyclopedia.tex`, `sections/encyclopedia/` | Flat list of 120 algorithm/math entries; Python snippets, conditions and notation |
+| `sections/encyclopedia/SOURCES.md` | Sources and snippet verification notes |
+| `update-index.py` | Regenerates the three alphabetical encyclopedia index columns |
+| `sections/math/`, `sections/algorithm-notes.tex` | Earlier formula/roadmap sources, retained for history; not active inputs |
 
 Reusable implementations are in [../reference/](../reference/README.md), with
 checks in [../tests/](../tests/README.md). Older chapters and print snapshots
@@ -40,14 +40,15 @@ From the repository root:
 bash notebook/build.sh
 ```
 
-Requires TeX Live or MiKTeX with `latexmk` and the packages listed in the main
+Requires Python 3, TeX Live or MiKTeX with `latexmk` and the packages listed in the main
 source. Build files and visual checks go in the ignored `.build/` directory.
 The exported `notebook.pdf` is the print copy; refresh it after source edits.
 An optional output directory passed to `build.sh` is relative to `notebook/`.
 
+After adding/renaming encyclopedia headings, run `python3 notebook/update-index.py`
+before compiling in an editor. `build.sh` does this automatically.
 The printed setup reads the Python template and marked function block in
 `../setup.sh`. If that block moves, update its listing line range in
-`sections/workspace.tex`. The setup page also reads the optional C++ files through
-`sections/cpp-setup.tex`.
-Keep examples compatible with C++17 and Python 3.10,
+`sections/workspace-bash.tex`.
+Keep examples compatible with Python 3.10,
 then check compilation, page boundaries and the rendered PDF after changes.

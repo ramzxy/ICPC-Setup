@@ -1,0 +1,260 @@
+\entry{kmp}{KMP prefix function and exact matching}
+$pi[i]$ is the longest proper prefix of $s[:i+1]$ that is also a suffix.
+$O(n)$ time/space. A string's candidate period is $p=n-pi[n-1]$;
+for nonempty $s$, full repetition requires $n\bmod p=0$.
+\begin{lstlisting}[label=enc:kmp:code]
+def prefix_function(s):
+    pi = [0] * len(s)
+    for i in range(1, len(s)):
+        j = pi[i-1]
+        while j and s[i] != s[j]: j = pi[j-1]
+        if s[i] == s[j]: j += 1
+        pi[i] = j
+    return pi
+
+def kmp(text, pattern):
+    if not pattern: return list(range(len(text)+1))
+    pi = prefix_function(pattern)
+    j, matches = 0, []
+    for i, c in enumerate(text):
+        while j and c != pattern[j]: j = pi[j-1]
+        if c == pattern[j]: j += 1
+        if j == len(pattern):
+            matches.append(i-j+1); j = pi[j-1]
+    return matches
+\end{lstlisting}
+Fallback after a match allows overlapping occurrences.
+All border lengths of nonempty $s$: start $j=pi[-1]$ and repeatedly
+replace $j$ by $pi[j-1]$ until 0.
+For ordinary few searches, Python \texttt{find}, \texttt{in}, \texttt{count}
+are often faster; \texttt{count} counts nonoverlapping occurrences.
+
+\entry{z-function}{Z-function and prefix occurrences}
+$z[i]$ is the common-prefix length of $s$ and $s[i:]$; convention $z[0]=0$.
+Maintain rightmost matching interval $[l,r)$ for linear time.
+\begin{lstlisting}[label=enc:z-function:code]
+def z_function(s):
+    z = [0] * len(s); l = r = 0
+    for i in range(1, len(s)):
+        if i < r: z[i] = min(r-i, z[i-l])
+        while i+z[i] < len(s) and s[z[i]] == s[i+z[i]]:
+            z[i] += 1
+        if i+z[i] > r: l, r = i, i+z[i]
+    return z
+\end{lstlisting}
+To match pattern $p$ in text $t$, run on $p+separator+t$ and select
+positions where $z\ge |p|$. Separator must be absent from both strings;
+for arbitrary values, concatenate integer lists with a unique sentinel object.
+Period $p$ (possibly a truncated final repeat) satisfies $z[p]\ge n-p$.
+Full repetition additionally needs $n\bmod p=0$.
+To count prefix appearances by length, histogram $z$ and suffix-sum counts,
+then add the initial occurrence at position 0.
+
+\entry{manacher}{Manacher: all palindrome radii}
+Odd radius $d_1[i]$: palindrome $[i-d_1[i]+1,i+d_1[i])$.
+Even radius $d_2[i]$: palindrome $[i-d_2[i],i+d_2[i])$.
+$O(n)$ time/space; sum of radii counts all palindromic substrings by position.
+\begin{lstlisting}[label=enc:manacher:code]
+def manacher(s):
+    n = len(s); odd, even = [0]*n, [0]*n
+    l = 0; r = -1
+    for i in range(n):
+        k = 1 if i > r else min(odd[l+r-i], r-i+1)
+        while i-k >= 0 and i+k < n and s[i-k] == s[i+k]:
+            k += 1
+        odd[i] = k
+        if i+k-1 > r: l, r = i-k+1, i+k-1
+    l = 0; r = -1
+    for i in range(n):
+        k = 0 if i > r else min(even[l+r-i+1], r-i+1)
+        while i-k-1 >= 0 and i+k < n and s[i-k-1] == s[i+k]:
+            k += 1
+        even[i] = k
+        if i+k-1 > r: l, r = i-k, i+k-1
+    return odd, even
+\end{lstlisting}
+Longest palindrome length is the maximum of $2d_1[i]-1$ and $2d_2[i]$.
+To test $[l,r)$, use its centre and compare required radius to the corresponding
+array entry. Empty substring is palindromic; handle it before indexing.
+
+\entry{rolling-hash}{Rolling hashes for substring equality}
+Polynomial hash, prefix length $i$: $h[i+1]=(h[i]B+code(s_i))\bmod M$.
+Hash $[l,r)$ is $(h[r]-h[l]B^{r-l})\bmod M$; equal-length comparison is $O(1)$.
+Preprocess $O(n)$ time/space. Hash equality is probabilistic, not proof.
+\begin{lstlisting}[label=enc:rolling-hash:code]
+class RollingHash:
+    def __init__(self, s, base=911382323, mod=1000000007):
+        self.mod = mod
+        self.h, self.p = [0], [1]
+        for c in s:
+            self.h.append((self.h[-1]*base + ord(c)+1) % mod)
+            self.p.append(self.p[-1]*base % mod)
+    def get(self, l, r):
+        return (self.h[r]-self.h[l]*self.p[r-l]) % self.mod
+\end{lstlisting}
+Compare using the same base/modulus. Use two independent moduli/bases or
+verify matches when exactness matters. For adversarial inputs, randomize the
+base appropriately. To hash reversed substrings, also build the reversed string.
+For fixed-length windows, recurrence removes the outgoing coefficient,
+multiplies by $B$ and adds the incoming symbol.
+
+\entry{trie}{Trie: prefixes and XOR tries}
+Dictionary-per-node trie for exact strings/prefix counts. Total characters $S$:
+expected $O(S)$ construction, query $O(|word|)$. A node stores terminal count
+and a map of children; add a separate subtree count for prefix multiplicities.
+\begin{lstlisting}[label=enc:trie:code]
+class Trie:
+    def __init__(self):
+        self.next, self.end = [{}], [0]
+    def add(self, word):
+        u = 0
+        for c in word:
+            if c not in self.next[u]:
+                self.next[u][c] = len(self.next)
+                self.next.append({}); self.end.append(0)
+            u = self.next[u][c]
+        self.end[u] += 1
+    def count(self, word):
+        u = 0
+        for c in word:
+            if c not in self.next[u]: return 0
+            u = self.next[u][c]
+        return self.end[u]
+\end{lstlisting}
+For maximum XOR with a stored nonnegative $B$-bit integer, traverse bits
+from $B-1$ down, preferring the opposite bit at each level.
+Counted nodes support deletions and kth XOR order statistics.
+Python per-node dicts have high overhead; fixed alphabets can use arrays.
+For static prefix queries, sorting words and binary-searching a prefix range
+often uses less memory than a trie.
+
+\entry{aho}{Aho--Corasick: many-pattern matching}
+Trie + failure links; code returns occurrence counts for each nonempty pattern,
+including duplicates and overlaps. $O(S)$ states; scanning uses amortized
+linear failure traversals with expected constant dict lookup.
+\begin{lstlisting}[label=enc:aho:code]
+from collections import deque
+
+def aho_counts(text, patterns):
+    go, fail, terminal = [{}], [0], []
+    for p in patterns:
+        u = 0
+        for c in p:
+            if c not in go[u]:
+                go[u][c] = len(go)
+                go.append({}); fail.append(0)
+            u = go[u][c]
+        terminal.append(u)
+    q = deque(go[0].values()); order = [0]
+    while q:
+        u = q.popleft(); order.append(u)
+        for c, v in go[u].items():
+            f = fail[u]
+            while f and c not in go[f]: f = fail[f]
+            fail[v] = go[f].get(c, 0)
+            q.append(v)
+    hits, u = [0]*len(go), 0
+    for c in text:
+        while u and c not in go[u]: u = fail[u]
+        u = go[u].get(c, 0); hits[u] += 1
+    for v in reversed(order[1:]): hits[fail[v]] += hits[v]
+    return [hits[v] for v in terminal]
+\end{lstlisting}
+Propagating counts in reverse failure-tree order counts suffix-pattern matches
+without outputting each match. For reporting positions, follow output links;
+time must include the number of reported matches. Sparse failure-link construction
+can take more than linear time; full alphabet transition tables cost $O(S\sigma)$.
+
+\entry{suffix-array}{Suffix array and LCP array}
+Suffix array $sa$ sorts suffix starting indices. Doubling with Python sort
+takes $O(n\log^2 n)$ worst-case comparison work and $O(n)$ working storage.
+Kasai computes adjacent LCPs in $O(n)$; $lcp[i]=LCP(sa[i],sa[i+1])$.
+\begin{lstlisting}[label=enc:suffix-array:code]
+def suffix_array(s):
+    n = len(s); sa = list(range(n))
+    rank, k = [ord(c) for c in s], 1
+    while k < n:
+        key = lambda i: (rank[i], rank[i+k] if i+k < n else -1)
+        sa.sort(key=key)
+        new = [0]*n
+        for j in range(1, n):
+            new[sa[j]] = new[sa[j-1]] + (key(sa[j]) != key(sa[j-1]))
+        rank = new
+        if n and rank[sa[-1]] == n-1: break
+        k *= 2
+    return sa
+
+def lcp_array(s, sa):
+    n = len(s); rank = [0]*n
+    for i, u in enumerate(sa): rank[u] = i
+    out, h = [0]*max(0,n-1), 0
+    for u in range(n):
+        i = rank[u]
+        if i == n-1: h = 0; continue
+        v = sa[i+1]
+        while u+h < n and v+h < n and s[u+h] == s[v+h]: h += 1
+        out[i] = h
+        h = max(0, h-1)
+    return out
+\end{lstlisting}
+Distinct substrings: $n(n+1)/2-\sum lcp$.
+LCP of arbitrary suffixes is range minimum between their ranks in the LCP array.
+Longest repeated substring length is $\max lcp$, or 0 for $n<2$.
+
+\entry{suffix-automaton}{Suffix automaton: distinct substrings}
+States represent end-position equivalence classes of substrings.
+Each state has longest represented length, suffix link, and transitions.
+At most $2n-1$ states for nonempty string; expected $O(n)$ construction with dicts.
+\begin{lstlisting}[label=enc:suffix-automaton:code]
+def suffix_automaton(s):
+    go, link, length = [{}], [-1], [0]
+    last = 0
+    for c in s:
+        cur = len(go)
+        go.append({}); length.append(length[last]+1); link.append(0)
+        p = last
+        while p >= 0 and c not in go[p]:
+            go[p][c] = cur; p = link[p]
+        if p >= 0:
+            q = go[p][c]
+            if length[p]+1 == length[q]: link[cur] = q
+            else:
+                clone = len(go)
+                go.append(go[q].copy())
+                length.append(length[p]+1); link.append(link[q])
+                while p >= 0 and go[p].get(c) == q:
+                    go[p][c] = clone; p = link[p]
+                link[q] = link[cur] = clone
+        last = cur
+    return go, link, length
+\end{lstlisting}
+Every path from initial state spells a substring. Number of distinct nonempty
+substrings: $\sum_{v\ne0}(len[v]-len[link[v]])$.
+For occurrence counts, assign 1 to each newly created ordinary state, 0 to clones;
+propagate counts along suffix links in decreasing length order.
+Longest common substring with a second string: follow transitions, falling back
+through suffix links on failure while shortening the matched length.
+
+\entry{minimal-rotation}{Lexicographically minimal cyclic rotation}
+Booth-style two-candidate scan. $O(n)$ time, $O(n)$ space for doubled string;
+returns the start index of a minimum rotation (0 for empty string).
+\begin{lstlisting}[label=enc:minimal-rotation:code]
+def minimal_rotation(s):
+    n = len(s)
+    if not n: return 0
+    t = s + s; i, j, k = 0, 1, 0
+    while i < n and j < n and k < n:
+        if t[i+k] == t[j+k]: k += 1; continue
+        if t[i+k] > t[j+k]:
+            i += k+1
+            if i == j: i += 1
+        else:
+            j += k+1
+            if i == j: j += 1
+        k = 0
+    return min(i, j)
+\end{lstlisting}
+Canonicalize a cyclic string as $s[i:]+s[:i]$ at that index.
+If reversals are also equivalent, compare the minimal rotation of $s$ with
+the minimal rotation of its reverse. For rotations only, equal-length $a,b$
+are equivalent iff $b$ is a substring of $a+a$; handle empty strings normally.

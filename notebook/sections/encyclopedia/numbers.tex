@@ -1,0 +1,207 @@
+\entry{egcd}{Extended Euclid and integer arithmetic}
+Returns $(g,x,y)$ with $g=\gcd(a,b)\ge0$ and $ax+by=g$.
+$O(\log\max(|a|,|b|))$ divisions for nonzero input. $(0,0)$ returns $g=0$.
+\begin{lstlisting}[label=enc:egcd:code]
+def egcd(a, b):
+    aa, bb = abs(a), abs(b)
+    x, y, u, v = 1, 0, 0, 1
+    while bb:
+        q = aa // bb
+        aa, bb = bb, aa - q*bb
+        x, u = u, x - q*u
+        y, v = v, y - q*v
+    return aa, x if a >= 0 else -x, y if b >= 0 else -y
+\end{lstlisting}
+For $b>0$: floor$(a/b)=a//b$, ceil$(a/b)=-((-a)//b)$, including negative $a$.
+LCM $=|a/g\cdot b|$ when $g>0$; lcm$(0,0)=0$.
+Python integers do not overflow, but digit length affects operation costs.
+For $x\ge0$, exact integer square root is \texttt{math.isqrt(x)};
+perfect square iff $isqrt(x)^2=x$. Avoid float rounding in integer predicates.
+
+\entry{crt}{Chinese remainder theorem: implementation}
+Merge $x\equiv a\pmod m$ and $x\equiv b\pmod n$, $m,n>0$,
+even when moduli are not coprime. Returns canonical residue and period,
+or \texttt{None}. Depends on \texttt{egcd}.
+\begin{lstlisting}[label=enc:crt:code]
+def crt_pair(a, m, b, n):
+    g, u, _ = egcd(m, n)
+    if (b-a) % g: return None
+    period = m * (n // g)
+    t = ((b-a)//g * u) % (n//g)
+    return (a + m*t) % period, period
+\end{lstlisting}
+Fold more congruences by starting at $(a,m)=(0,1)$.
+The solution, if it exists, is unique modulo $lcm(m,n)$.
+For $ax\equiv b\pmod m$, first divide $a,b,m$ by $g=\gcd(a,m)$
+(requiring $g\mid b$), then invert $a/g$ modulo $m/g$.
+There are $g$ solutions modulo the original $m$.
+
+\entry{sieve}{Prime sieve and smallest prime factors}
+Smallest-prime-factor table up to inclusive $N$, $O(N\log\log N)$
+time, $O(N)$ integer storage. Factor any $x\le N$ by repeated lookup.
+\begin{lstlisting}[label=enc:sieve:code]
+def smallest_primes(N):
+    spf = list(range(N+1))
+    if N >= 1: spf[1] = 1
+    for p in range(2, int(N**0.5)+1):
+        if spf[p] == p:
+            for x in range(p*p, N+1, p):
+                if spf[x] == x: spf[x] = p
+    return spf
+
+def factor_small(x, spf):       # 1 <= x < len(spf)
+    out = {}
+    while x > 1:
+        p = spf[x]; out[p] = out.get(p, 0)+1; x //= p
+    return out
+\end{lstlisting}
+For primes only, a \texttt{bytearray} and slice marking are much smaller/faster
+than Python integer lists. Segmented sieve for $[L,R]$: sieve primes up to
+$\sqrt R$, mark from $\max(p^2,\lceil L/p\rceil p)$; exclude values below 2.
+For a single moderate integer, trial-divide through its changing square root,
+dividing out each factor; any remaining $x>1$ is prime.
+
+\entry{miller-rabin}{Miller--Rabin primality test (64-bit)}
+The fixed bases below are deterministic for $0\le n<2^{64}$.
+Beyond that bound this is a probable-prime test. Uses modular exponentiation;
+$O(\log n)$ modular multiplications per base, ignoring big-integer multiplication cost.
+\begin{lstlisting}[label=enc:miller-rabin:code]
+def is_prime(n):
+    if n < 2: return False
+    for p in (2,3,5,7,11,13,17,19,23,29,31,37):
+        if n % p == 0: return n == p
+    d, s = n-1, 0
+    while d % 2 == 0: d //= 2; s += 1
+    for a in (2,325,9375,28178,450775,9780504,1795265022):
+        if a % n == 0: continue
+        x = pow(a, d, n)
+        if x == 1 or x == n-1: continue
+        for _ in range(s-1):
+            x = x*x % n
+            if x == n-1: break
+        else: return False
+    return True
+\end{lstlisting}
+Write $n-1=d2^s$ with odd $d$. A prime must pass every strong-witness test.
+Use a sieve for many small queries instead. Modular Fermat tests alone can
+be fooled by Carmichael numbers; they are not reliable primality checks.
+
+\entry{pollard-rho}{Pollard rho factorization}
+Randomized splitting for positive 64-bit integers; depends on \texttt{is\_prime}.
+Expected work for a prime factor $p$ is roughly $O(\sqrt p)$ modular steps;
+retries are essential. Not a hard runtime guarantee.
+\begin{lstlisting}[label=enc:pollard-rho:code]
+from math import gcd
+from random import randrange
+
+def rho(n):
+    if n % 2 == 0: return 2
+    while True:
+        c, x = randrange(1,n), randrange(0,n)
+        y, d = x, 1
+        while d == 1:
+            x = (x*x+c) % n
+            y = (y*y+c) % n; y = (y*y+c) % n
+            d = gcd(abs(x-y), n)
+        if d != n: return d
+
+def factor(n):                # n >= 1
+    out, todo = [], [n]
+    while todo:
+        x = todo.pop()
+        if x == 1: continue
+        if is_prime(x): out.append(x)
+        else:
+            d = rho(x); todo.extend((d, x//d))
+    return sorted(out)
+\end{lstlisting}
+Trial-divide small primes first when useful. Do not call \texttt{rho} on a
+prime; the wrapper tests primality first. Count repeated factors from the result.
+
+\entry{modular}{Modular arithmetic and binomial tables}
+For $m>0$, normalize with \texttt{x \% m}. Addition/multiplication commute
+with reduction. Division requires an inverse: \texttt{pow(a,-1,m)} exists iff
+$\gcd(a,m)=1$. For prime $p$, inverse also equals $a^{p-2}\bmod p$ when $p\nmid a$.
+Fast exponentiation: \texttt{pow(a,e,m)}, $e\ge0$, $O(\log e)$ multiplications.
+Factorial binomial table below requires \textbf{prime} $p$ and $0\le N<p$.
+\begin{lstlisting}[label=enc:modular:code]
+def binomial_table(N, p):
+    fact, invfact = [1]*(N+1), [1]*(N+1)
+    for i in range(1,N+1): fact[i] = fact[i-1]*i % p
+    invfact[N] = pow(fact[N], p-2, p)
+    for i in range(N,0,-1): invfact[i-1] = invfact[i]*i % p
+    def choose(n,k):
+        if k < 0 or k > n: return 0
+        return fact[n]*invfact[k] % p * invfact[n-k] % p
+    return choose
+\end{lstlisting}
+Build $O(N+\log p)$, query $O(1)$, storage $O(N)$.
+Composite moduli or $N\ge p$ need prime-power methods/Lucas/CRT rather than
+inverting zero factorials. For modest inputs use exact \texttt{math.comb(n,k) \% m}.
+
+\entry{totient-sieve}{Totient and Mobius sieves}
+Compute $\varphi(i)$ and $\mu(i)$ for $1\le i\le N$; both start at 1.
+$\mu(n)=0$ if divisible by a prime square, else $(-1)^k$ for $k$ distinct primes.
+Sieve cost $O(N\log\log N)$ plus square marking, space $O(N)$.
+\begin{lstlisting}[label=enc:totient-sieve:code]
+def phi_mu(N):
+    phi, mu = list(range(N+1)), [1]*(N+1)
+    for p in range(2,N+1):
+        if phi[p] == p:
+            for x in range(p,N+1,p):
+                phi[x] -= phi[x]//p
+                mu[x] = -mu[x]
+            for x in range(p*p,N+1,p*p): mu[x] = 0
+    return phi, mu
+\end{lstlisting}
+Index 0 is unused. Coprime-pair count in $[1,A]\times[1,B]$:
+$\sum_{d=1}^{\min(A,B)}\mu(d)\lfloor A/d\rfloor\lfloor B/d\rfloor$.
+For unordered distinct pairs in $[1,N]$: $\sum_{i=2}^N\varphi(i)$.
+If $F(n)=\sum_{d\mid n} f(d)$, recover
+$f(n)=\sum_{d\mid n}\mu(d)F(n/d)$ (M\"obius inversion).
+
+\entry{floor-sum}{Floor-sum Euclidean algorithm}
+Compute $\sum_{i=0}^{n-1}\lfloor(ai+b)/m\rfloor$ for $n\ge0,m>0$,
+integer $a,b$ (negative allowed). Time $O(\log(1+|a|+m))$ Euclidean steps,
+constant integer variables. Python floor division is essential.
+\begin{lstlisting}[label=enc:floor-sum:code]
+def floor_sum(n, m, a, b):
+    answer = 0
+    while True:
+        q, a = divmod(a, m)
+        answer += q*n*(n-1)//2
+        q, b = divmod(b, m)
+        answer += q*n
+        y = a*n+b
+        if y < m: return answer
+        n, b = divmod(y, m)
+        m, a = a, m
+\end{lstlisting}
+Another frequent trick: $\lfloor N/i\rfloor=q$ stays constant through
+$r=\lfloor N/q\rfloor$. Loop $l=1$, $r=N//(N//l)$, then $l=r+1$.
+Only $O(\sqrt N)$ distinct quotient blocks. Use weighted prefix sums to
+aggregate any coefficient over a whole block at once.
+
+\entry{discrete-log}{Discrete logarithm: baby-step giant-step}
+Find a nonnegative $x$ with $a^x\equiv b\pmod m$, requiring
+$m>1$, $\gcd(a,m)=1$. $O(\sqrt m)$ time/space; returns a solution or \texttt{None}.
+\begin{lstlisting}[label=enc:discrete-log:code]
+from math import isqrt
+
+def discrete_log(a, b, m):
+    a %= m; b %= m
+    n = isqrt(m) + 1
+    baby, cur = {}, 1
+    for j in range(n):
+        baby.setdefault(cur, j); cur = cur*a % m
+    step = pow(pow(a,n,m), -1, m)
+    cur = b
+    for i in range(n+1):
+        if cur in baby: return i*n + baby[cur]
+        cur = cur*step % m
+    return None
+\end{lstlisting}
+Solve $b(a^{-n})^i=a^j$, giving $x=in+j$.
+Noncoprime cases need repeated gcd removal before BSGS; this version does
+not handle them. To find a primitive root modulo prime $p$, factor $p-1$;
+$g$ is primitive iff $g^{(p-1)/q}\not\equiv1$ for every prime divisor $q$.

@@ -1,7 +1,7 @@
 % Keep each setup file together; the directory tree starts on the left.
 \section{Workspace and setup}\label{setup:workspace}
 \subsection{Directory structure}\label{setup:structure}
-\begin{lstlisting}[language={}]
+\begin{lstlisting}[language={},basicstyle=\ttfamily\fontsize{8}{8}\selectfont]
 contest/
     tmpl/
         1.in
@@ -11,41 +11,8 @@ contest/
 \end{lstlisting}
 
 \par\noindent\begin{minipage}{\linewidth}
-\subsection{s.sh (Bash)}\label{setup:commands}
-\lstinputlisting[language=bash,basicstyle=\ttfamily\fontsize{8}{8}\selectfont,firstline=6,lastline=24]{../setup.sh}
-\end{minipage}\par
-\hint{From \texttt{contest/}: \texttt{source s.sh}, then \texttt{tmpl} creates A--N.
-\texttt{rp A [sample]} runs Python; \texttt{tp A} compares all \texttt{A/*.in}
-with matching \texttt{.out} files (\texttt{OK}/\texttt{FAIL}, ignoring spacing/blank lines).}
-
-\columnbreak
-\par\noindent\begin{minipage}{\linewidth}
 \subsection{tmpl/py.py}\label{setup:python}
 \lstinputlisting[style=python,basicstyle=\ttfamily\fontsize{8}{8.5}\selectfont]{../tmpl/py.py}
 \end{minipage}\par
 \hint{\texttt{ints()} returns a list: \texttt{n,m=ints()} or \texttt{a=ints()}.
 Remove \texttt{dbg(...)} calls before testing or submitting.}
-
-\par\noindent\begin{minipage}{\linewidth}
-\subsection{Python imports}\label{setup:imports}
-\hint{Import as needed: \texttt{from module import name}}
-{\fontsize{7.5}{8.5}\selectfont
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Module} & \textbf{Useful names} \\
-\midrule
-\texttt{collections} & \texttt{Counter, defaultdict, deque} \\
-\texttt{operator} & \texttt{itemgetter, attrgetter} \\
-\texttt{heapq} & \texttt{heappush, heappop, heapify} \\
-\texttt{bisect} & \texttt{bisect\_left, bisect\_right} \\
-\texttt{functools} & \texttt{cache, cmp\_to\_key} \\
-\texttt{itertools} & \texttt{accumulate, combinations, permutations, product} \\
-\texttt{math} & \texttt{gcd, lcm, isqrt, comb, inf, sqrt, hypot, atan2, pi, factorial, prod} \\
-\bottomrule
-\end{tabularx}}
-\end{minipage}\par
-
-\columnbreak
-\input{sections/cpp-setup}

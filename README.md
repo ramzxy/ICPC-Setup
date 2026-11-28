@@ -1,7 +1,6 @@
 # NWERC preparation
 
-University of Twente, team **Nth time's the charm**. Python is our main language;
-C++17 is the fallback when its performance or containers help.
+University of Twente, team **Nth time's the charm**. We use Python.
 
 ## Start a practice workspace
 
@@ -25,24 +24,13 @@ for every case; expected `.out` files stay untouched. Use `rp` to debug executio
 For manually typing the setup at a contest, see [the setup guide](docs/setup.md).
 The Python template uses normal `input()` and includes `ints()` for integer lines.
 
-For a problem that needs C++, load the optional commands and copy its starter
-only into that problem's directory (from the contest workspace):
-
-```sh
-source /path/to/ICPC-Setup/optional/cpp/c.sh
-cp -n /path/to/ICPC-Setup/optional/cpp/cpp.cpp A/cpp.cpp
-rc A 1
-tc A                    # compile once and check all C++ samples
-```
-
 ## Repository layout
 
 | Directory | Contents |
 | --- | --- |
 | [notebook/](notebook/README.md) | Current LaTeX guide and printable PDF |
 | [tmpl/](tmpl/) | Default Python contest template |
-| [optional/cpp/](optional/cpp/) | C++ starter and extra `rc`/`tc` commands |
-| [reference/](reference/README.md) | Reusable C++/Python code and a stress-test script |
+| [reference/](reference/README.md) | Older reference implementations and a Python numeric example |
 | [tests/](tests/README.md) | Setup, reference-code and mathematics checks |
 | [docs/](docs/setup.md) | Setup and practice guides |
 | [practice/](docs/problem-packages.md) | Inspect/import problem ZIPs and run local checks |
@@ -54,10 +42,11 @@ tc A                    # compile once and check all C++ samples
 `setup.sh` installs the Python template and defines `tmpl`, `rp` and `tp`.
 The current print copy is [notebook/notebook.pdf](notebook/notebook.pdf), built
 from [notebook/notebook.tex](notebook/notebook.tex). Page 1 contains the indexes
-and Python setup; Python, optional C++, team algorithms and general
-algorithms/mathematics then have separate page ranges.
-The target is **25 reference pages plus the cover**. The index follows page labels
-automatically; the build rejects more than 25 reference pages.
+and Python setup; Python, L1 algorithms and general
+algorithms/mathematics then have separate page ranges. The latter is one flat
+encyclopedia, with an alphabetical index on the setup page.
+This edition is capped at **25 PDF pages including the cover**. The index follows
+page labels automatically; the build rejects more than 24 reference pages.
 
 ## Practice environment and judging
 
@@ -92,6 +81,7 @@ Deployment credentials are local files, excluded from Git.
 
 ```sh
 bash notebook/build.sh                 # rebuild the current PDF
+python3 tests/notebook/check_encyclopedia.py
 bash tests/setup.sh                    # isolated workspace/command checks
 bash tests/reference/run.sh            # reference-code checks; needs GCC
 python3 tests/math/check_graph_formulas.py
@@ -102,6 +92,6 @@ python3 -m unittest discover -s tests/practice -v
 See [notebook maintenance](notebook/README.md) for editing and building, and
 [test documentation](tests/README.md) for individual checks. Generated files
 stay in ignored `.build/` directories. Historical material belongs in `archive/`;
-there is one active notebook and one pair of contest templates.
+there is one active notebook and one Python contest template.
 
 Official competition information: [NWERC 2026 rules](https://2026.nwerc.eu/rules).

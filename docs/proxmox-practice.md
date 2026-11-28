@@ -219,11 +219,10 @@ After checking the desktop, tools, persistence and sample programs:
    DHCP leases as well as their virtual MAC addresses.
 3. Keep `clean-start` before any contest folders, shell functions or personal
    editor settings are added. Rehearse manually creating `tmpl/py.py`
-   and `s.sh` from the printed guide; add the separate C++ fallback only when
-   needed. Do not auto-source the
-   repo's setup script in this exercise.
+   and `s.sh` from the printed guide. Do not auto-source the repo's setup script
+   in this exercise.
 4. Reboot once, verify files persist, and test terminal input, sample files and
-   `tp`. Separately rehearse the optional C++ setup and `tc`. Export solutions
+   `tp`. Export solutions
    before reverting a practice clone.
 5. For a mock contest, allow access to the practice DOMjudge endpoint and any
    intended local documentation. Restrict general Internet access at the VM's

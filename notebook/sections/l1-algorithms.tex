@@ -1,0 +1,117 @@
+% Recently used algorithms, kept close at hand like an L1 cache.
+% Gosper: HAKMEM item 175; ranking: combinatorial number system (colex).
+\section{L1 algorithms}
+
+\subsection{LIS / LNDS}\label{l1:lis}\label{l1:lnds}
+Length of the longest strictly increasing subsequence ($<$).
+Time $O(n\log n)$; space $O(n)$, with $n=\texttt{len(a)}$.
+Empty input returns 0.
+\hint{\texttt{tails[k]}: smallest possible endpoint of a subsequence of
+length $k+1$ seen so far. Replace the first tail $\ge x$, or append.}
+
+\begin{lstlisting}[label=l1:lis:python]
+from bisect import bisect_left
+
+def lis_length(a):
+    tails = []
+    for x in a:
+        i = bisect_left(tails, x)
+        if i == len(tails):
+            tails.append(x)
+        else:
+            tails[i] = x
+    return len(tails)
+\end{lstlisting}
+
+\hint{\textbf{LNDS} (non-decreasing, $\le$): change the import and call to
+\texttt{bisect\_right}; it finds the first tail $>x$, so equals can extend.
+\texttt{[2,2,2]}: LIS = 1, LNDS = 3.}
+\hint{Returns only the length; \texttt{tails} is not necessarily a subsequence.
+Replace entries; using \texttt{insort} would make it $O(n^2)$.}
+
+\columnbreak
+\subsection{Dijkstra}\label{l1:dijkstra}
+Shortest distances from vertex \texttt{s}; all edge weights must be $\ge0$.
+\texttt{adj[u]} contains \texttt{(v, weight)} pairs; vertices are $0,\ldots,n-1$.
+\hint{$n$ vertices, $m$ adjacency entries: time $O(n+m\log(m+1))$;
+extra space $O(n+m)$ for distances and the lazy heap.}
+
+\begin{lstlisting}[label=l1:dijkstra:python]
+from heapq import heappush, heappop
+from math import inf
+
+def dijkstra(adj, s):
+    dist = [inf] * len(adj)
+    dist[s] = 0
+    heap = [(0, s)]
+    while heap:
+        d, u = heappop(heap)
+        if d != dist[u]:
+            continue
+        for v, w in adj[u]:
+            nd = d + w
+            if nd < dist[v]:
+                dist[v] = nd
+                heappush(heap, (nd, v))
+    return dist
+\end{lstlisting}
+\hint{Unreachable vertices stay \texttt{inf}.
+For an undirected edge, add both directions.
+The stale-entry check skips old, longer distances.}
+\begin{lstlisting}
+adj = [[(1, 4), (2, 1)], [], [(1, 2)]]
+dijkstra(adj, 0)                 # [0, 3, 1]
+\end{lstlisting}
+\hint{Need a path? Initialize \texttt{parent = [-1] * n}; set
+\texttt{parent[v] = u} when improving \texttt{dist[v]}.
+Follow parents from a reachable target to \texttt{s}, then reverse.}
+
+\columnbreak
+\subsection{Gosper's hack / combination masks}\label{l1:gosper}
+Generate the $\binom nk$ masks with exactly $k$ set bits, in increasing
+integer order. Bit $i$ selects element $i$ ($0$ is the rightmost bit).
+\hint{For \texttt{next\_mask}, $x>0$; for \texttt{masks}, $0\le k\le n$.
+\texttt{masks(n,0)} yields only 0. Constant word operations per step;
+Python big-integer costs grow with the bit width.}
+
+\begin{lstlisting}[label=l1:gosper:python]
+def next_mask(x):
+    c = x & -x                 # lowest set bit
+    r = x + c
+    return r | (((r ^ x) >> 2) // c)
+
+def masks(n, k):
+    x = (1 << k) - 1
+    while x < (1 << n):
+        yield x
+        if x == 0:
+            break
+        x = next_mask(x)
+\end{lstlisting}
+\hint{$n=4,k=3$: \texttt{0111, 1011, 1101, 1110}.
+\texttt{next\_mask} alone can exceed $n$ bits; the loop stops at $2^n$.}
+
+\textbf{Direct index (combinadic rank)}\label{l1:rank}\par
+For set-bit positions $p_1<\cdots<p_k$ (counting from 0), the zero-based
+index in this same order is
+$r=\sum_{j=1}^{k}\binom{p_j}{j}$.
+Here $\binom ab=0$ when $b>a\ge0$.
+\begin{lstlisting}[label=l1:rank:python]
+from math import comb
+
+def mask_rank(x):              # x >= 0
+    rank, j = 0, 1
+    while x:
+        bit = x & -x
+        rank += comb(bit.bit_length() - 1, j)
+        x -= bit
+        j += 1
+    return rank
+\end{lstlisting}
+\hint{The example masks have ranks \texttt{0,1,2,3}; the empty mask has rank 0.
+For fixed $n,k$, $0\le r<\binom nk$. Uses $k$ calls to \texttt{comb},
+without enumerating earlier masks. This is colex order of subsets;
+\texttt{itertools.combinations} uses a different order.}
+\hint{Parity: \texttt{mask\_rank(x) \% 2}; residue:
+\texttt{mask\_rank(x) \% m} ($m>0$).
+\texttt{comb} computes exact integers; reduce afterward for any modulus.}

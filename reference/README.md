@@ -9,8 +9,8 @@
 Most C++ files are snippets, not complete programs. They use the aliases and
 helpers in `cpp/template.cpp`; tests build a shared prelude from it.
 That file supports this reference collection. The default Python starter is in
-[../tmpl/](../tmpl/); the optional C++ starter and commands are in
-[../optional/cpp/](../optional/cpp/).
+[../tmpl/](../tmpl/). C++ snippets are retained as older reference material;
+the active contest setup and notebook use Python only.
 
 The current notebook contains selected APIs and technique notes. The original
 chapters showing these snippets are in `../archive/sections/`.

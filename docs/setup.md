@@ -29,7 +29,7 @@ when the program expects EOF.
 The functions use the current directory. Stay at the workspace root; run
 `source s.sh` in a new Bash terminal. Hooked arrows
 in the PDF mark visual wraps: type those fragments as one logical line.
-If needed, replace `python3` or `g++` in the functions with the judge's executable.
+If needed, replace `python3` in the functions with the judge's executable.
 
 The Python template contains only `dbg` and `ints()`. Add imports as needed
 with `from module import name`:
@@ -99,40 +99,11 @@ It never writes startup files. Executing `bash setup.sh /path/to/contest`
 only copies the Python template and prints the source command. The practice installer
 is not part of what you type at the contest.
 
-## Optional C++ for one problem
-
-Keep C++ out of `tmpl/`. When needed, save the C++ starter directly as
-`A/cpp.cpp` (or the chosen problem letter). Save the extra C++ functions from
-the notebook's C++ setup section in `contest/c.sh`, then run `source c.sh`.
-Load `s.sh` first: `tc` reuses its `_t` helper. The other problem directories
-stay Python-only.
-
-With this repository available, from the contest workspace:
-
-```sh
-source /path/to/ICPC-Setup/optional/cpp/c.sh
-cp -n /path/to/ICPC-Setup/optional/cpp/cpp.cpp A/cpp.cpp
-rc A                    # compile and run, terminal input
-rc A 1                  # read A/1.in
-tc A                    # compile once and test every sample
-```
-
-Repeat the source command in each terminal where you need C++. Compilation
-failure stops `rc`/`tc` before an old executable can run. Every sample runs
-even if earlier cases fail. C++ `dbg(x)` prints to stdout using `cout`;
-remove debug calls before testing or submitting.
-
-C++ `main()` starts with only the fast-I/O setup. It disables synchronization
-with C stdio and automatic flushing of `cout` before `cin` reads. Use C++
-streams consistently and flush explicitly for interactive problems.
-
 ## Without terminal functions
 
 ```sh
 python3 A/py.py < A/1.in
-g++ -std=c++17 -O2 A/cpp.cpp -o A/A
-./A/A < A/1.in
 ```
 
-The guide has the full Python and C++ syntax/API reference, including optional
+The guide has the full Python syntax/API reference, including optional
 faster input and numeric formatting when needed.

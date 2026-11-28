@@ -136,8 +136,7 @@ tp A
 
 The runs should print `42`, and the sample test should report `OK`. Open a second
 container session and run `source s.sh` again; files persist, functions belong
-only to each shell. Rehearse the separate `c.sh` and per-problem `cpp.cpp` from
-the C++ section when you want to practice the fallback too.
+only to each shell.
 For a new rehearsal, use another folder name instead of deleting old solutions.
 
 ### Convenient coding practice

@@ -1,5 +1,5 @@
 % Unified NWERC 2026 team guide. Build with bash build.sh.
-% Local workspace setup, Python and C++ APIs, mathematics and algorithm notes.
+% Local workspace setup, Python APIs, mathematics and algorithm notes.
 % APIs: docs.python.org/3.10/library/{stdtypes,math,fractions,decimal,
 %       collections,itertools,functools,heapq,bisect,datetime,graphlib}.html
 \documentclass[9pt]{extarticle}
@@ -20,8 +20,7 @@
 
 % Light section tints; black text keeps the printed headers readable.
 \definecolor{pythonaccent}{RGB}{221,230,239}
-\definecolor{cppaccent}{RGB}{223,233,220}
-\definecolor{teamaccent}{RGB}{232,224,239}
+\definecolor{l1accent}{RGB}{232,224,239}
 \definecolor{algorithmaccent}{RGB}{237,226,218}
 \colorlet{pageaccent}{black!15}
 
@@ -66,7 +65,6 @@
   framesep=3pt, xleftmargin=4pt,
   aboveskip=2pt, belowskip=2pt,
 }
-\lstdefinestyle{cpp}{style=python,language=C++,morekeywords={ll,pii,vi,rep,all}}
 \lstset{style=python}
 \newcommand{\hint}[1]{{\small #1\par}}
 % Compact lookup style, applied only to the setup / mathematics pages.
@@ -91,18 +89,24 @@
   \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\strut\bfseries #2}}%
   \par\vspace{2pt}}
 \newcommand{\lookup}[2]{#1\hfill\textbf{#2}\par}
+\newcounter{encyclopedia}
+\newcommand{\entry}[2]{%
+  \par\addvspace{5pt}\needspace{7\baselineskip}%
+  \refstepcounter{encyclopedia}\label{enc:#1}%
+  \colorbox{black!15}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \strut\bfseries E\theencyclopedia\quad #2}}\par\nobreak}
 \newcommand{\indexpages}[2]{%
   \ifnum\getpagerefnumber{#1}=\getpagerefnumber{#2}\relax
     \pageref{#1}%
   \else\pageref{#1}--\pageref{#2}\fi}
-% The cover is separate from the 25-page NWERC reference-material limit.
+% This edition is capped at 25 PDF pages, including its cover.
 \newif\ifreferencecontent
 \newcount\referencepages
 \AddToHook{shipout/before}{%
   \ifreferencecontent
     \global\advance\referencepages by 1
-    \ifnum\referencepages>25\relax
-      \PackageError{python-reference}{Reference guide exceeds 25 pages}
+    \ifnum\referencepages>24\relax
+      \PackageError{python-reference}{PDF exceeds 25 pages including cover}
         {Shorten the guide before printing it for NWERC.}\fi
   \fi}
 
@@ -125,10 +129,6 @@
 \setcounter{page}{1}
 % Page 1 contains only the grouped indexes and workspace setup.
 \input{sections/index}
-\begin{multicols*}{3}
-\raggedcolumns\raggedright
-\input{sections/workspace}
-\end{multicols*}
 \clearpage
 
 % Each reference part starts on a fresh page and flows within its own columns.
@@ -143,24 +143,14 @@
 \end{multicols*}
 \clearpage
 
-\colorlet{pageaccent}{cppaccent}
-\renewcommand{\supplementtitle}{NWERC | C++17 reference}
-\begin{multicols*}{3}
-\raggedcolumns\raggedright
-\label{part:cpp:first}
-\input{sections/cpp-language}
-\label{part:cpp:last}
-\end{multicols*}
-\clearpage
-
-\colorlet{pageaccent}{teamaccent}
-\renewcommand{\supplementtitle}{NWERC | Team algorithms}
+\colorlet{pageaccent}{l1accent}
+\renewcommand{\supplementtitle}{NWERC | L1 algorithms}
 \begin{multicols*}{3}
 \raggedcolumns\raggedright
 \lstset{style=python}
-\label{part:team:first}
-\input{sections/team-algorithms}
-\label{part:team:last}
+\label{part:l1:first}
+\input{sections/l1-algorithms}
+\label{part:l1:last}
 \end{multicols*}
 \clearpage
 
@@ -171,12 +161,8 @@
 \lstset{style=python}
 \label{part:algorithms:first}
 \begingroup\sheetstyle
-\input{sections/math/basics}
-\input{sections/math/number-theory}
-\input{sections/math/graphs-and-counting}
-\input{sections/math/sums-and-probability}
+\input{sections/encyclopedia}
 \par\endgroup
-\input{sections/algorithm-notes}
 \label{part:algorithms:last}
 \end{multicols*}
 \end{document}

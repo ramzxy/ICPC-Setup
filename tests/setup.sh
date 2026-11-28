@@ -92,71 +92,6 @@ test "$(tail -1 python-runs | tr -d '\r')" = after
 test "$samples" = "$(cksum D/*.in D/*.out)"
 test ! -e D/3.out
 
-source "$repo/optional/cpp/c.sh"
-test "$options" = "$-"
-test ! -e B/cpp.cpp
-if command -v g++ >/dev/null; then
-    cp "$repo/optional/cpp/cpp.cpp" B/cpp.cpp
-    sed '/cin.tie/a\    int n; cin >> n; cout << n << char(10);' B/cpp.cpp > echo.cpp
-    cp echo.cpp B/cpp.cpp
-    test "$(printf '44\n' | rc b)" = 44
-    cp A/1.in B/1.in
-    cp 'A/sample input.in' 'B/sample input.in'
-    test "$(rc b 1)" = 43
-    test "$(rc B 'sample input')" = 47
-    sed 's/cout << n/dbg(n); cout << n/' B/cpp.cpp > debug.cpp
-    cp debug.cpp B/cpp.cpp
-    printf '45\n' | rc b > out 2>err
-    test "$(cat out)" = $'45\n45' && test ! -s err
-    # Count real compiler invocations: tc must compile once for the batch.
-    export TEST_REAL_CXX=$(command -v g++)
-    export TEST_COMPILER_LOG="$test_dir/compiles"
-    cat > "$test_dir/bin/g++" <<'SH'
-#!/usr/bin/env bash
-printf 'compile\n' >> "$TEST_COMPILER_LOG"
-exec "$TEST_REAL_CXX" "$@"
-SH
-    chmod +x "$test_dir/bin/g++"
-    hash -r
-    cat > E/cpp.cpp <<'CPP'
-#include <bits/stdc++.h>
-using namespace std;
-int main() {
-    string s;
-    getline(cin, s);
-    ofstream("cpp-runs", ios::app) << s << '\n';
-    cout << s << '\n';
-    return 0;
-}
-CPP
-    printf '42\n' > E/1.in
-    printf '42\n' > E/1.out
-    printf '1   2\n' > E/2.in
-    printf '1 2\n\n' > E/2.out
-    tc e > out 2>err
-    test "$(grep -c '^OK$' out)" -eq 2
-    test "$(wc -l < "$TEST_COMPILER_LOG")" -eq 1
-    cp D/*.in D/*.out E/
-    samples=$(cksum E/*.in E/*.out)
-    : > cpp-runs
-    tc e > out 2>err
-    test "$(grep -c '^OK$' out)" -eq 3
-    test "$(grep -c '^FAIL$' out)" -eq 2
-    for sample in 1 2 3 4 5; do grep -q "E/$sample.in" out; done
-    grep -q '^middle' cpp-runs
-    test "$(tail -1 cpp-runs | tr -d '\r')" = after
-    test "$samples" = "$(cksum E/*.in E/*.out)"
-    test ! -e E/3.out
-    test "$(wc -l < "$TEST_COMPILER_LOG")" -eq 2
-    printf '#!/usr/bin/env bash\nexit 17\n' > "$test_dir/bin/g++"
-    chmod +x "$test_dir/bin/g++"
-    hash -r
-    if rc B </dev/null > out 2>err; then exit 1; fi
-    test ! -s out
-    if tc B </dev/null > out 2>err; then exit 1; fi
-    test ! -s out
-fi
-test ! -e A/cpp.cpp && test ! -e N/cpp.cpp
 # The paper block is self-contained, with no installer state.
 sed -n '/^# BEGIN CONTEST COMMANDS$/,/^# END CONTEST COMMANDS$/p' \
     "$repo/setup.sh" > "$test_dir/block"
@@ -167,4 +102,4 @@ printf '46\n' | rp C | grep -qx 46
 printf '46\n' > C/1.in
 printf '46\n' > C/1.out
 tp c | grep -qx OK
-printf 'Short setup: generation, preservation, stdin/files, str/debug, batch testing and C++ checks passed.\n'
+printf 'Short setup: generation, preservation, stdin/files, str/debug, batch testing checks passed.\n'
