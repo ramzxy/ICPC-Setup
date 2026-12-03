@@ -1,0 +1,5 @@
+#let team = "Nth time's the charm"
+#let institution = "University of Twente"
+#let competition = "NWERC"
+#let season = "2027"
+#let title = "Team Reference Document"

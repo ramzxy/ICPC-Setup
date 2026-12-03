@@ -1,97 +1,92 @@
-# NWERC preparation
+# Competitive programming
 
-University of Twente, team **Nth time's the charm**. We use Python.
+- `trd/`: Typst document, reference library, build script, PDF and contest `s.sh`.
+- `tools/kattis/`: Kattis command, Bash wrapper and installer.
+- `workspaces/`: your personal practice repo, ignored by the main repo.
 
-## Start a practice workspace
+## Reference document
 
-In Bash, from this repository:
-
-```sh
-source ./setup.sh ../contest
-cd ../contest
-tmpl                    # A/ through N/, Python template in every folder
-rp A                    # Python, terminal input
-rp A 1                  # Python with A/1.in
-tp A                    # check Python against all A/*.in + A/*.out
-```
-
-`tmpl` preserves existing files. Any input basename works: `rp A sample` reads
-`A/sample.in`. Omit the input argument for terminal input, or use `< file`.
-Run the commands from the workspace root. In a new Bash terminal, source the
-setup again; no shell startup files are required. `tp` reports `OK`/`FAIL`
-for every case; expected `.out` files stay untouched. Use `rp` to debug execution.
-
-For manually typing the setup at a contest, see [the setup guide](docs/setup.md).
-The Python template uses normal `input()` and includes `ints()` for integer lines.
-
-## Repository layout
-
-| Directory | Contents |
-| --- | --- |
-| [notebook/](notebook/README.md) | Current LaTeX guide and printable PDF |
-| [tmpl/](tmpl/) | Default Python contest template |
-| [reference/](reference/README.md) | Older reference implementations and a Python numeric example |
-| [tests/](tests/README.md) | Setup, reference-code and mathematics checks |
-| [docs/](docs/setup.md) | Setup and practice guides |
-| [practice/](docs/problem-packages.md) | Inspect/import problem ZIPs and run local checks |
-| [environment/](docs/practice-environment.md) | Optional CLI container; full desktop practice uses Proxmox |
-| [deploy/domjudge/](docs/domjudge.md) | k3s DOMjudge web/database and external judgehost groundwork |
-| [deploy/charts/domjudge/](deploy/charts/domjudge/README.md) | Helm chart, optional HTTPS and experimental k3s worker |
-| [archive/](archive/README.md) | Previous BAPC PDFs and sources |
-
-`setup.sh` installs the Python template and defines `tmpl`, `rp` and `tp`.
-The current print copy is [notebook/notebook.pdf](notebook/notebook.pdf), built
-from [notebook/notebook.tex](notebook/notebook.tex). Page 1 contains the indexes
-and Python setup; Python, L1 algorithms and general
-algorithms/mathematics then have separate page ranges. The latter is one flat
-encyclopedia, with an alphabetical index on the setup page.
-This edition is capped at **25 PDF pages including the cover**. The index follows
-page labels automatically; the build rejects more than 24 reference pages.
-
-## Practice environment and judging
-
-These are complementary parts of the practice setup:
-
-- [Proxmox desktop](docs/proxmox-practice.md): the main practice workstation,
-  using the official ICPC image with NWERC checks and clean setup rehearsals.
-  Access the same desktop from Windows or Linux.
-- [Environment guide](docs/practice-environment.md): published tool versions
-  and the optional Docker/WSL2 CLI fallback.
-- [Problem packages](docs/problem-packages.md): import old contest ZIPs and
-  check your solutions against sample or secret tests locally.
-- [DOMjudge on k3s](deploy/charts/domjudge/README.md): a Helm deployment for the
-  persistent web/database, optional HTTPS and an experimental worker pod.
-  [The hosting guide](docs/domjudge.md) covers external workers and problem imports.
-- [DOMjudge operator's manual](docs/domjudge-manual.md): create competitions from
-  ZIP bundles, issue team logins, start/finish contests and check the server.
-- [NWERC 2025 open practice](docs/nwerc2025-practice.md): the deployed A-L problem
-  set, verified jury checks, long-running contest settings and team login guide.
-
-NWERC 2026 lists GCC 13.3.0 and PyPy 7.3.15 (Python 3.9.18) for judging.
-The notebook's current Python 3.10+ API assumptions need a compatibility pass
-before contest use. Local output comparisons are smoke checks, not official
-verdicts, especially for custom validators and multi-pass problems.
-See the [official system specification](https://2026.nwerc.eu/system).
-
-Imported archives and tests belong in ignored `practice-data/`; contestant files
-belong in ignored `workspaces/`. Neither is baked into the practice image.
-Deployment credentials are local files, excluded from Git.
-
-## Build and check
+Requires Python 3 and Typst. Edit `trd/team.typ` for cover details:
 
 ```sh
-bash notebook/build.sh                 # rebuild the current PDF
-python3 tests/notebook/check_encyclopedia.py
-bash tests/setup.sh                    # isolated workspace/command checks
-bash tests/reference/run.sh            # reference-code checks; needs GCC
-python3 tests/math/check_graph_formulas.py
-python3 tests/math/check_number_formulas.py
-python3 -m unittest discover -s tests/practice -v
+python3 trd/build.py
 ```
 
-See [notebook maintenance](notebook/README.md) for editing and building, and
-[test documentation](tests/README.md) for individual checks. Generated files
-stay in ignored `.build/` directories. Historical material belongs in `archive/`;
-there is one active notebook and one Python contest template.
+This builds `trd/team-reference.pdf`: cover, four-column chapter lookup and alphabetical entry index, then
+three-column references grouped by library folder, with page information in the footer. The generated PDF and include file are ignored by Git.
 
-Official competition information: [NWERC 2026 rules](https://2026.nwerc.eu/rules).
+Add or edit `.typ` files in `trd/library/`. Start each entry with `= Title` and use
+normal Typst text, math and code blocks. Entries stay together when they fit a column; longer entries can split. Files are included automatically in
+folder/name order. Folder names become topic headings. Chapters have a separate quick lookup;
+the flat index lists individual entries alphabetically by title. Use `--generate-only` to refresh includes without compiling.
+
+## Personal workspaces
+
+Use `workspaces/` as your personal practice repo. From the main repo, run
+`git init workspaces` to start one, or `git clone YOUR_REPO_URL workspaces`
+if you already have one and the destination is empty. The main repo ignores
+this directory, so commit and push practice files from within `workspaces/`.
+Keep Kattis credentials in your home directory.
+
+## Kattis
+
+From the clone root, run these commands in Bash on Linux or WSL with Python
+3.10+ and `venv` support:
+
+```bash
+bash tools/kattis/setup-kattis.sh
+source "$HOME/.local/share/cp-prep/kattis-env.sh"
+```
+
+Setup installs the dependencies in a virtual environment and offers to import
+your personal [Kattis configuration file](https://open.kattis.com/download/kattisrc)
+for submissions. In WSL, a file in Windows Downloads has a path like
+`/mnt/c/Users/Alice/Downloads/.kattisrc`. Paste that path without shell quotes.
+The optional website session is set up through `kattis login`.
+Add the `source` line to `~/.bashrc` to enable the command in new terminals.
+
+Create and enter your Kattis folder with `mkdir -p workspaces/kattis` and `cd workspaces/kattis`. Then run:
+
+```sh
+kattis get cold hello   # Download folders without changing directory
+kattis go cold         # Download if missing, then enter cold/
+kattis run             # Interactive stdin
+kattis run 1           # Read 1.in; full filenames also work
+kattis test            # All .in/.ans pairs; nonzero exit if any fail
+kattis submit          # Current problem, with official confirmation
+kattis q               # Test, submit automatically, next problem, code -r .
+kattis go hello        # Switch to a sibling problem
+```
+
+Each folder contains `<id>.py`, flat samples, `statement.md` and `statement.html`.
+Samples are numbered in natural filename order: `1.in`/`1.ans`, `2.in`/`2.ans`,
+and so on. Downloads preserve existing files. Markdown keeps formulas and sample code blocks. Saved statements load images,
+styling and math assets online.
+Tests compare whitespace-separated tokens and continue after failures. Numeric tokens
+allow absolute or relative error up to `1e-6`; two integer tokens compare exactly.
+This is a local check; the problem statement defines the judge's actual tolerance.
+Submission delegates to the unmodified [official client](https://github.com/Kattis/kattis-cli),
+cached in `.build/`. Its options are forwarded (`kattis submit --help`).
+`kattis q` skips confirmation using the official client's `--force` option.
+It stops on any failed step; submission waits for the verdict before advancing.
+
+`kattis next` enters an unsolved problem, downloading it if needed. The default
+is the easiest unsolved problem. Use `kattis config` to change how `next` and
+the final step of `q` pick a problem:
+
+```bash
+kattis config                              # Show current settings
+kattis config --next random                # Pick randomly across matching problems
+kattis config --difficulty 2.5 4            # Keep the current mode and set an inclusive range
+kattis config --next easiest --difficulty 3 5
+kattis config --any-difficulty              # Clear the range and keep the mode
+kattis config --reset                       # Restore easiest with no range
+```
+
+Settings are saved per user in `~/.kattis-settings.json`. Both modes check your
+account each time and can include previously tried problems. If the website
+session is missing or expired, `next` offers guided setup. You can also
+run `kattis login` explicitly. The guide explains how to copy your signed-in
+browser's Cookie header and paste it into a hidden terminal prompt. The command
+verifies it before saving `~/.kattis-cookies.txt` with private permissions.
+Submission continues to use `~/.kattisrc`; no browser extension is needed.

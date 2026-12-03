@@ -1,16 +1,12 @@
-.DS_Store
 .build/
 __pycache__/
 *.py[cod]
-*.aux
-*.log
-*.fls
-*.fdb_latexmk
-*.toc
-*.synctex.gz
-/notebook/*.out
-/archive/**/*.out
-
-# Local practice archives, imported tests and writable contestant workspaces.
-/practice-data/
+/trd/library.generated.typ
+/trd/team-reference.pdf
 /workspaces/
+*.kattisrc
+.kattisrc*
+*.got
+.venv/
+.DS_Store
+.kattis-cookies.txt
